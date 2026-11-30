@@ -21,8 +21,11 @@ public class AuthDAO {
                 + "from pengguna p "
                 + "left join admin_ukm a on a.id_pengguna = p.id_pengguna "
                 + "left join ukm u on u.id_ukm = a.id_ukm "
+                + "cross join lateral (select case when p.password_hash like '$2y$%' "
+                + "then '$2a$' || substr(p.password_hash, 5) "
+                + "else p.password_hash end as password_hash) n "
                 + "where lower(p.email) = lower(?) and p.role = 'admin' "
-                + "and p.password_hash = crypt(?, p.password_hash) "
+                + "and crypt(?, n.password_hash) = n.password_hash "
                 + "order by a.id_admin_ukm nulls last limit 1";
         try (Connection c = ConnectionDB.get();
              PreparedStatement ps = c.prepareStatement(sql)) {
