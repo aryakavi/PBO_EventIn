@@ -4,9 +4,6 @@ import backend.CheckinDAO;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
-import frontend.components.RoundedButton;
-import frontend.components.RoundedPanel;
-import frontend.components.RoundedTextField;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -16,10 +13,12 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import model.Admin;
 import model.CheckinResult;
@@ -28,9 +27,9 @@ import model.CheckinRow;
 public class CheckinPage extends JPanel implements Refreshable {
 
     private final Admin admin;
-    private final RoundedTextField kodeField = new RoundedTextField("Contoh: QR-EVENT-003");
-    private final RoundedButton checkinButton = RoundedButton.primary("Check-in Peserta");
-    private final RoundedButton cariButton = RoundedButton.secondary("Cari Tiket");
+    private final JTextField kodeField = Ui.field();
+    private final JButton checkinButton = Ui.button("Check-in Peserta");
+    private final JButton cariButton = Ui.buttonSecondary("Cari Tiket");
     private final DefaultTableModel model = Ui.readOnlyModel(
             "Peserta", "Event", "Kode Tiket", "Waktu Check-in");
     private final JTable table = new JTable(model);
@@ -58,7 +57,7 @@ public class CheckinPage extends JPanel implements Refreshable {
     }
 
     private JPanel buildScanCard() {
-        RoundedPanel card = Ui.card(new BorderLayout(0, 14));
+        JPanel card = Ui.card(new BorderLayout(0, 14));
 
         JPanel head = new JPanel();
         head.setOpaque(false);
@@ -89,12 +88,12 @@ public class CheckinPage extends JPanel implements Refreshable {
         JPanel row = new JPanel(new GridLayout(1, 2, 16, 0));
         row.setOpaque(false);
 
-        RoundedPanel resultCard = Ui.card(new BorderLayout(0, 12));
+        JPanel resultCard = Ui.card(new BorderLayout(0, 12));
         resultCard.add(Ui.label("Hasil Pencarian", Theme.bold(15), Theme.TEXT), BorderLayout.NORTH);
         resultCard.add(resultHolder, BorderLayout.CENTER);
         row.add(resultCard);
 
-        RoundedPanel historyCard = Ui.card(new BorderLayout(0, 12));
+        JPanel historyCard = Ui.card(new BorderLayout(0, 12));
         JPanel historyHead = new JPanel(new BorderLayout());
         historyHead.setOpaque(false);
         historyHead.add(Ui.label("Riwayat Check-in", Theme.bold(15), Theme.TEXT), BorderLayout.WEST);

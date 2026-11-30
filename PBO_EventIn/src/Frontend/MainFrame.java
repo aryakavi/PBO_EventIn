@@ -1,33 +1,26 @@
 package frontend;
 
 import backend.Session;
-import frontend.components.Avatar;
-import frontend.components.RoundedButton;
 import frontend.pages.CheckinPage;
 import frontend.pages.DashboardPage;
 import frontend.pages.EventPage;
 import frontend.pages.PaymentPage;
 import frontend.pages.ProfilePage;
-import frontend.pages.ReportPage;
 import frontend.pages.Refreshable;
-import java.awt.BasicStroke;
+import frontend.pages.ReportPage;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.FlowLayout;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -36,26 +29,31 @@ import model.Admin;
 
 public class MainFrame extends JFrame {
 
+    private static final String[][] MENU = {
+        {"dashboard", "Dashboard"},
+        {"event", "Event Saya"},
+        {"payment", "Pembayaran"},
+        {"checkin", "Check-in Tiket"},
+        {"report", "Laporan"},
+        {"profile", "Pengaturan"},
+    };
+
     private final Admin admin;
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel content = new JPanel(cardLayout);
     private final Map<String, JPanel> pages = new LinkedHashMap<>();
-    private final Map<String, MenuItem> menuItems = new LinkedHashMap<>();
-    private final Avatar headerAvatar;
+    private final Map<String, JButton> menuButtons = new LinkedHashMap<>();
     private final JLabel headerName;
     private final JLabel headerRole;
-
-    private String activeKey = "dashboard";
 
     public MainFrame(Admin admin) {
         this.admin = admin;
         setTitle("EventIn - Dashboard Admin");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(1180, 720));
-        setSize(1360, 860);
+        setMinimumSize(new Dimension(1100, 700));
+        setSize(1280, 820);
         setLocationRelativeTo(null);
 
-        headerAvatar = new Avatar(admin.getInisial(), 36, Theme.PRIMARY_SOFT, Theme.PRIMARY_DARK);
         headerName = Ui.label(admin.getNama(), Theme.bold(12), Theme.TEXT);
         headerRole = Ui.label(admin.getSingkatanUkm() + " · ADMIN", Theme.regular(10), Theme.MUTED);
 
@@ -77,28 +75,25 @@ public class MainFrame extends JFrame {
     private JPanel buildHeader() {
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Color.WHITE);
-        header.setPreferredSize(new Dimension(10, 68));
+        header.setPreferredSize(new Dimension(10, 64));
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
 
-        JPanel brand = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 0));
+        JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         brand.setOpaque(false);
-        brand.setPreferredSize(new Dimension(232, 68));
         brand.setBorder(BorderFactory.createEmptyBorder(0, 18, 0, 0));
-        brand.add(LoginFrame.logo(38));
+        brand.add(LoginFrame.logo(34));
         JPanel brandText = new JPanel();
         brandText.setOpaque(false);
         brandText.setLayout(new BoxLayout(brandText, BoxLayout.Y_AXIS));
-        brandText.add(Ui.label("EventIn", Theme.bold(17), Theme.TEXT));
+        brandText.add(Ui.label("EventIn", Theme.bold(16), Theme.TEXT));
         brandText.add(Ui.label("Dashboard Penyelenggara", Theme.regular(9), Theme.MUTED));
         brand.add(brandText);
         header.add(brand, BorderLayout.WEST);
 
-        JPanel right = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
         right.setOpaque(false);
         right.setBorder(BorderFactory.createEmptyBorder(0, 18, 0, 18));
 
-        JPanel account = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
-        account.setOpaque(false);
         JPanel accountText = new JPanel();
         accountText.setOpaque(false);
         accountText.setLayout(new BoxLayout(accountText, BoxLayout.Y_AXIS));
@@ -106,13 +101,10 @@ public class MainFrame extends JFrame {
         headerRole.setAlignmentX(Component.RIGHT_ALIGNMENT);
         accountText.add(headerName);
         accountText.add(headerRole);
-        account.add(accountText);
-        account.add(headerAvatar);
-        right.add(account);
+        right.add(accountText);
 
-        RoundedButton logout = RoundedButton.secondary("Keluar");
-        logout.setPreferredSize(new Dimension(84, 34));
-        logout.setFont(Theme.bold(12));
+        JButton logout = Ui.buttonSecondary("Keluar");
+        logout.setPreferredSize(new Dimension(84, 32));
         logout.addActionListener(e -> doLogout());
         right.add(logout);
         header.add(right, BorderLayout.EAST);
@@ -122,48 +114,45 @@ public class MainFrame extends JFrame {
     private JPanel buildSidebar() {
         JPanel sidebar = new JPanel();
         sidebar.setBackground(Theme.SIDEBAR);
-        sidebar.setPreferredSize(new Dimension(232, 10));
+        sidebar.setPreferredSize(new Dimension(212, 10));
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setBorder(BorderFactory.createEmptyBorder(22, 14, 18, 14));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(20, 12, 16, 12));
 
-        JLabel section = Ui.label("MENU NAVIGASI", Theme.bold(9), new Color(0x64, 0x74, 0x8B));
+        JLabel section = Ui.label("MENU", Theme.bold(10), Theme.SIDEBAR_TEXT);
         section.setAlignmentX(Component.LEFT_ALIGNMENT);
-        section.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 0));
+        section.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 0));
         sidebar.add(section);
-        sidebar.add(Box.createVerticalStrut(12));
+        sidebar.add(Box.createVerticalStrut(10));
 
-        addMenu(sidebar, "dashboard", "D", "Dashboard");
-        addMenu(sidebar, "event", "E", "Event Saya");
-        addMenu(sidebar, "payment", "P", "Pembayaran");
-        addMenu(sidebar, "checkin", "C", "Check-in Tiket");
-        addMenu(sidebar, "report", "L", "Laporan");
-        addMenu(sidebar, "profile", "S", "Pengaturan");
+        for (String[] item : MENU) {
+            sidebar.add(menuButton(item[0], item[1]));
+            sidebar.add(Box.createVerticalStrut(4));
+        }
 
         sidebar.add(Box.createVerticalGlue());
-
-        JPanel info = new JPanel();
-        info.setOpaque(false);
-        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
-        info.setAlignmentX(Component.LEFT_ALIGNMENT);
-        info.setBorder(BorderFactory.createEmptyBorder(10, 8, 0, 8));
-        info.add(Ui.label("EVENTIN ADMIN", Theme.bold(9), new Color(0x64, 0x74, 0x8B)));
-        info.add(Box.createVerticalStrut(4));
-        info.add(Ui.label("Terhubung ke Supabase", Theme.regular(10), new Color(0x94, 0xA3, 0xB8)));
-        info.add(Ui.label("PostgreSQL 17 - ap-southeast-1", Theme.regular(9), new Color(0x47, 0x55, 0x69)));
-        sidebar.add(info);
         return sidebar;
     }
 
-    private void addMenu(JPanel sidebar, String key, String icon, String label) {
-        MenuItem item = new MenuItem(key, icon, label);
-        item.setAlignmentX(Component.LEFT_ALIGNMENT);
-        menuItems.put(key, item);
-        sidebar.add(item);
-        sidebar.add(Box.createVerticalStrut(4));
+    private JButton menuButton(String key, String text) {
+        JButton button = new JButton(text);
+        button.setFont(Theme.regular(13));
+        button.setForeground(Theme.SIDEBAR_TEXT);
+        button.setBackground(Theme.SIDEBAR);
+        button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setBorderPainted(false);
+        button.setFocusPainted(false);
+        button.setHorizontalAlignment(SwingConstants.LEFT);
+        button.setBorder(BorderFactory.createEmptyBorder(9, 12, 9, 12));
+        button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
+        button.setAlignmentX(Component.LEFT_ALIGNMENT);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.addActionListener(e -> showPage(key));
+        menuButtons.put(key, button);
+        return button;
     }
 
     private void showPage(String key) {
-        activeKey = key;
         JPanel page = pages.get(key);
         if (page == null) {
             page = createPage(key);
@@ -174,7 +163,16 @@ public class MainFrame extends JFrame {
             ((Refreshable) page).refreshData();
         }
         cardLayout.show(content, key);
-        menuItems.forEach((k, item) -> item.setActive(k.equals(key)));
+        markActive(key);
+    }
+
+    private void markActive(String key) {
+        menuButtons.forEach((k, button) -> {
+            boolean active = k.equals(key);
+            button.setBackground(active ? Theme.SIDEBAR_ACTIVE : Theme.SIDEBAR);
+            button.setForeground(active ? Color.WHITE : Theme.SIDEBAR_TEXT);
+            button.setFont(active ? Theme.bold(13) : Theme.regular(13));
+        });
     }
 
     private JPanel createPage(String key) {
@@ -191,7 +189,7 @@ public class MainFrame extends JFrame {
                 return new ProfilePage(admin, this);
             case "dashboard":
             default:
-                return new DashboardPage(admin, this);
+                return new DashboardPage(admin);
         }
     }
 
@@ -203,7 +201,6 @@ public class MainFrame extends JFrame {
     public void updateAdminHeader(Admin updated) {
         headerName.setText(updated.getNama());
         headerRole.setText(updated.getSingkatanUkm() + " · ADMIN");
-        headerAvatar.setInitials(updated.getInisial());
     }
 
     private void doLogout() {
@@ -213,112 +210,5 @@ public class MainFrame extends JFrame {
         Session.clear();
         new LoginFrame().setVisible(true);
         dispose();
-    }
-
-    private class MenuItem extends JPanel {
-
-        private final String key;
-        private final IconBox icon;
-        private final JLabel text;
-        private boolean active;
-        private boolean hover;
-
-        MenuItem(String key, String iconText, String label) {
-            this.key = key;
-            setLayout(new BorderLayout(12, 0));
-            setOpaque(false);
-            setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
-            setPreferredSize(new Dimension(204, 46));
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-            icon = new IconBox(iconText);
-            add(icon, BorderLayout.WEST);
-            text = Ui.label(label, Theme.medium(13), Theme.SIDEBAR_TEXT);
-            add(text, BorderLayout.CENTER);
-
-            MouseAdapter handler = new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    showPage(MenuItem.this.key);
-                }
-
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    hover = true;
-                    repaint();
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    hover = false;
-                    repaint();
-                }
-            };
-            addMouseListener(handler);
-            icon.addMouseListener(handler);
-            text.addMouseListener(handler);
-            icon.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            text.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        }
-
-        void setActive(boolean value) {
-            active = value;
-            icon.setActive(value);
-            text.setForeground(value ? Color.WHITE : Theme.SIDEBAR_TEXT);
-            text.setFont(value ? Theme.bold(13) : Theme.medium(13));
-            repaint();
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            if (active) {
-                g2.setColor(Theme.SIDEBAR_ACTIVE);
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
-            } else if (hover) {
-                g2.setColor(new Color(255, 255, 255, 10));
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
-            }
-            g2.dispose();
-            super.paintComponent(g);
-        }
-    }
-
-    private static class IconBox extends JLabel {
-
-        private boolean active;
-
-        IconBox(String letter) {
-            super(letter, SwingConstants.CENTER);
-            setFont(Theme.bold(10));
-            setForeground(Theme.SIDEBAR_TEXT);
-            setOpaque(false);
-            setPreferredSize(new Dimension(26, 26));
-            setMinimumSize(new Dimension(26, 26));
-            setMaximumSize(new Dimension(26, 26));
-        }
-
-        void setActive(boolean value) {
-            active = value;
-            setForeground(value ? Color.WHITE : Theme.SIDEBAR_TEXT);
-            repaint();
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(active ? Theme.PRIMARY : Theme.SIDEBAR_ACTIVE);
-            g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
-            if (active) {
-                g2.setColor(new Color(255, 255, 255, 60));
-                g2.setStroke(new BasicStroke(1f));
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-            }
-            g2.dispose();
-            super.paintComponent(g);
-        }
     }
 }

@@ -4,10 +4,6 @@ import backend.EventDAO;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
-import frontend.components.RoundedButton;
-import frontend.components.RoundedPanel;
-import frontend.components.RoundedTextField;
-import frontend.components.StatusBadgeRenderer;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -15,13 +11,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.RowFilter;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -38,7 +33,7 @@ public class EventPage extends JPanel implements Refreshable {
     private final JTable table = new JTable(model);
     private final TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
     private final List<EventItem> events = new ArrayList<>();
-    private final RoundedTextField searchField = new RoundedTextField("Cari event Anda...");
+    private final JTextField searchField = Ui.field();
     private final JComboBox<String> kategoriFilter = Ui.combo();
     private final JComboBox<String> statusFilter = Ui.combo("Semua Status", "Aktif", "Selesai");
     private final JLabel info = Ui.label("", Theme.regular(11), Theme.MUTED);
@@ -50,7 +45,7 @@ public class EventPage extends JPanel implements Refreshable {
 
         table.setRowSorter(sorter);
         Ui.styleTable(table, new int[]{280, 110, 180, 240, 90, 90});
-        table.getColumnModel().getColumn(5).setCellRenderer(new StatusBadgeRenderer());
+        table.getColumnModel().getColumn(5).setCellRenderer(Ui.statusRenderer());
         table.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -60,7 +55,7 @@ public class EventPage extends JPanel implements Refreshable {
             }
         });
 
-        RoundedButton create = RoundedButton.primary("+ Buat Event Baru");
+        JButton create = Ui.button("+ Buat Event Baru");
         create.addActionListener(e -> new EventFormDialog(this.getTopLevelAncestor() == null ? null
                 : (java.awt.Window) this.getTopLevelAncestor(), admin, null, this::refreshData).setVisible(true));
 
@@ -74,19 +69,18 @@ public class EventPage extends JPanel implements Refreshable {
     }
 
     private JPanel buildToolbar() {
-        RoundedPanel bar = new RoundedPanel(new BorderLayout(12, 0), 10, Theme.WHITE, Theme.BORDER);
-        bar.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        JPanel bar = Ui.card(new BorderLayout(12, 0));
 
-        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         left.setOpaque(false);
-        searchField.setPreferredSize(new Dimension(260, 38));
+        left.add(Ui.label("Cari", Theme.regular(12), Theme.MUTED));
+        searchField.setPreferredSize(new Dimension(240, 34));
         left.add(searchField);
-        kategoriFilter.setPreferredSize(new Dimension(160, 38));
+        kategoriFilter.setPreferredSize(new Dimension(160, 34));
         left.add(kategoriFilter);
-        statusFilter.setPreferredSize(new Dimension(140, 38));
+        statusFilter.setPreferredSize(new Dimension(140, 34));
         left.add(statusFilter);
-        RoundedButton reset = RoundedButton.ghost("Reset");
-        reset.setFont(Theme.bold(11));
+        JButton reset = Ui.buttonGhost("Reset");
         reset.addActionListener(e -> {
             searchField.setText("");
             kategoriFilter.setSelectedIndex(0);
@@ -95,7 +89,7 @@ public class EventPage extends JPanel implements Refreshable {
         left.add(reset);
         bar.add(left, BorderLayout.WEST);
 
-        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         right.setOpaque(false);
         right.add(info);
         bar.add(right, BorderLayout.EAST);
@@ -122,26 +116,20 @@ public class EventPage extends JPanel implements Refreshable {
     }
 
     private JPanel buildTableCard() {
-        RoundedPanel card = Ui.card(new BorderLayout(0, 12));
+        JPanel card = Ui.card(new BorderLayout(0, 12));
         card.add(Ui.tableScroll(table), BorderLayout.CENTER);
 
-        JPanel footer = new JPanel(new BorderLayout());
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         footer.setOpaque(false);
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        buttons.setOpaque(false);
-
-        RoundedButton detail = RoundedButton.secondary("Detail");
+        JButton detail = Ui.buttonSecondary("Detail");
         detail.addActionListener(e -> openDetail());
-        RoundedButton edit = RoundedButton.secondary("Edit");
+        JButton edit = Ui.buttonSecondary("Edit");
         edit.addActionListener(e -> openEdit());
-        RoundedButton hapus = RoundedButton.danger("Hapus");
+        JButton hapus = Ui.buttonDanger("Hapus");
         hapus.addActionListener(e -> deleteSelected());
-        buttons.add(detail);
-        buttons.add(edit);
-        buttons.add(hapus);
-        footer.add(buttons, BorderLayout.EAST);
-        JLabel hint = Ui.hint("Klik dua kali baris untuk melihat detail event.");
-        footer.add(hint, BorderLayout.WEST);
+        footer.add(detail);
+        footer.add(edit);
+        footer.add(hapus);
         card.add(footer, BorderLayout.SOUTH);
         return card;
     }

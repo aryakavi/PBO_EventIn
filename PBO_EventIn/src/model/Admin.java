@@ -93,16 +93,4 @@ public class Admin {
     public void setSingkatanUkm(String singkatanUkm) {
         this.singkatanUkm = singkatanUkm;
     }
-
-    public String getInisial() {
-        String n = getNama().trim();
-        if (n.isEmpty()) {
-            return "A";
-        }
-        String[] parts = n.split("\\s+");
-        if (parts.length == 1) {
-            return parts[0].substring(0, 1).toUpperCase();
-        }
-        return (parts[0].substring(0, 1) + parts[1].substring(0, 1)).toUpperCase();
-    }
 }

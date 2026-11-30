@@ -7,11 +7,6 @@ import frontend.Async;
 import frontend.MainFrame;
 import frontend.Theme;
 import frontend.Ui;
-import frontend.components.Avatar;
-import frontend.components.BadgeLabel;
-import frontend.components.RoundedButton;
-import frontend.components.RoundedPanel;
-import frontend.components.RoundedTextField;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -21,10 +16,12 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextField;
 import model.Admin;
 import model.Ukm;
 
@@ -33,21 +30,19 @@ public class ProfilePage extends JPanel implements Refreshable {
     private final Admin admin;
     private final MainFrame mainFrame;
 
-    private final RoundedTextField namaField = new RoundedTextField("Nama lengkap");
-    private final RoundedTextField nimField = new RoundedTextField("NIM / NIP / NIK");
-    private final RoundedTextField emailField = new RoundedTextField("admin@polinema.ac.id");
-    private final RoundedTextField hpField = new RoundedTextField("08xxxxxxxxxx");
+    private final JTextField namaField = Ui.field();
+    private final JTextField nimField = Ui.field();
+    private final JTextField emailField = Ui.field();
+    private final JTextField hpField = Ui.field();
     private final JComboBox<Ukm> ukmCombo = Ui.comboObjects();
     private final JLabel errorLabel = Ui.label(" ", Theme.regular(12), Theme.DANGER_FG);
-    private final RoundedButton simpan = RoundedButton.primary("Simpan Perubahan");
-    private final Avatar avatar;
+    private final JButton simpan = Ui.button("Simpan Perubahan");
     private final JLabel nameLabel;
     private final JLabel roleLabel;
 
     public ProfilePage(Admin admin, MainFrame mainFrame) {
         this.admin = admin;
         this.mainFrame = mainFrame;
-        this.avatar = new Avatar(admin.getInisial(), 72, Theme.PRIMARY_SOFT, Theme.PRIMARY_DARK);
         this.nameLabel = Ui.label(admin.getNama(), Theme.bold(18), Theme.TEXT);
         this.roleLabel = Ui.label(admin.getSingkatanUkm() + " · ADMIN", Theme.regular(11), Theme.MUTED);
         setLayout(new BorderLayout());
@@ -66,12 +61,8 @@ public class ProfilePage extends JPanel implements Refreshable {
     }
 
     private JPanel buildIdentityCard() {
-        RoundedPanel card = new RoundedPanel(new BorderLayout(16, 0), 12, Theme.WHITE, Theme.BORDER);
-        card.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
+        JPanel card = Ui.card(new BorderLayout(16, 0));
 
-        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 0));
-        left.setOpaque(false);
-        left.add(avatar);
         JPanel texts = new JPanel();
         texts.setOpaque(false);
         texts.setLayout(new BoxLayout(texts, BoxLayout.Y_AXIS));
@@ -79,23 +70,19 @@ public class ProfilePage extends JPanel implements Refreshable {
         texts.add(Box.createVerticalStrut(4));
         texts.add(roleLabel);
         texts.add(Box.createVerticalStrut(6));
-        JPanel badge = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        badge.setOpaque(false);
-        badge.add(new BadgeLabel("AKUN ADMIN", Theme.INFO_BG, Theme.INFO_FG));
-        texts.add(badge);
-        left.add(texts);
-        card.add(left, BorderLayout.WEST);
+        texts.add(Ui.badgeRow("AKUN ADMIN", Theme.INFO_BG, Theme.INFO_FG));
+        card.add(texts, BorderLayout.WEST);
 
+        JLabel id = Ui.label("ID Pengguna #" + admin.getIdPengguna(), Theme.regular(11), Theme.MUTED_LIGHT);
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         right.setOpaque(false);
-        JLabel id = Ui.label("ID Pengguna #" + admin.getIdPengguna(), Theme.regular(11), Theme.MUTED_LIGHT);
         right.add(id);
         card.add(right, BorderLayout.EAST);
         return card;
     }
 
     private JPanel buildFormCard() {
-        RoundedPanel card = Ui.card(new BorderLayout(0, 14));
+        JPanel card = Ui.card(new BorderLayout(0, 14));
 
         JPanel head = new JPanel();
         head.setOpaque(false);
@@ -110,13 +97,13 @@ public class ProfilePage extends JPanel implements Refreshable {
         form.setOpaque(false);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
 
-        form.add(Ui.formField("Nama Lengkap *", namaField, ""));
+        form.add(Ui.formField("Nama Lengkap *", namaField, null));
         form.add(Box.createVerticalStrut(12));
 
         JPanel two = new JPanel(new GridLayout(1, 2, 14, 0));
         two.setOpaque(false);
-        two.add(Ui.formField("NIM / NIP", nimField, ""));
-        two.add(Ui.formField("No. Telepon", hpField, ""));
+        two.add(Ui.formField("NIM / NIP", nimField, null));
+        two.add(Ui.formField("No. Telepon", hpField, null));
         two.setAlignmentX(Component.LEFT_ALIGNMENT);
         two.setMaximumSize(new Dimension(Integer.MAX_VALUE, 94));
         form.add(two);
@@ -134,7 +121,7 @@ public class ProfilePage extends JPanel implements Refreshable {
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actions.setOpaque(false);
         actions.setAlignmentX(Component.LEFT_ALIGNMENT);
-        RoundedButton reset = RoundedButton.secondary("Batalkan Perubahan");
+        JButton reset = Ui.buttonSecondary("Batalkan Perubahan");
         reset.addActionListener(e -> fill(admin));
         simpan.addActionListener(e -> save());
         actions.add(reset);
@@ -151,7 +138,7 @@ public class ProfilePage extends JPanel implements Refreshable {
     }
 
     private JPanel buildInfoCard() {
-        RoundedPanel card = new RoundedPanel(new BorderLayout(12, 0), 12, Theme.SOFT, null);
+        JPanel card = Ui.panel(new BorderLayout(12, 0), Theme.SOFT, null);
         card.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
         card.add(Ui.label("<html><b>Catatan keamanan:</b> kata sandi tidak dapat diubah dari "
                 + "halaman ini. Hubungi pengelola database untuk reset kata sandi.</html>",
@@ -202,7 +189,6 @@ public class ProfilePage extends JPanel implements Refreshable {
             copy(updated);
             nameLabel.setText(updated.getNama());
             roleLabel.setText(updated.getSingkatanUkm() + " · ADMIN");
-            avatar.setInitials(updated.getInisial());
             if (mainFrame != null) {
                 mainFrame.updateAdminHeader(updated);
             }

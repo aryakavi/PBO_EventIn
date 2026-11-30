@@ -14,6 +14,12 @@ public class AuthDAO {
     /**
      * Login khusus role admin. Password diverifikasi memakai bcrypt (pgcrypto),
      * sehingga hash lama di database tetap kompatibel.
+     *
+     * <p>Hash yang dibuat PHP memakai prefix {@code $2y$}, sedangkan pgcrypto hanya
+     * menerima {@code $2a$}. Tanpa normalisasi prefix di bawah, {@code crypt()} jatuh
+     * ke DES dan perbandingan selalu gagal. Algoritma blowfish-nya identik, jadi
+     * mengganti prefix saja sudah cukup. Normalisasi dipakai di kedua sisi karena
+     * {@code crypt()} selalu mengembalikan prefix salt-nya ({@code $2a$}).</p>
      */
     public Admin login(String email, String password) throws SQLException {
         String sql = "select p.id_pengguna, p.nama, p.email, p.nim, p.no_hp, p.role, "
@@ -21,8 +27,11 @@ public class AuthDAO {
                 + "from pengguna p "
                 + "left join admin_ukm a on a.id_pengguna = p.id_pengguna "
                 + "left join ukm u on u.id_ukm = a.id_ukm "
+                + "cross join lateral (select case when p.password_hash like '$2y$%' "
+                + "then '$2a$' || substr(p.password_hash, 5) "
+                + "else p.password_hash end as password_hash) n "
                 + "where lower(p.email) = lower(?) and p.role = 'admin' "
-                + "and p.password_hash = crypt(?, p.password_hash) "
+                + "and crypt(?, n.password_hash) = n.password_hash "
                 + "order by a.id_admin_ukm nulls last limit 1";
         try (Connection c = ConnectionDB.get();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -90,20 +99,6 @@ public class AuthDAO {
         } finally {
             c.setAutoCommit(autoCommit);
         }
-    }
-
-    /** Angka ringkas untuk panel informasi di halaman login. */
-    public int[] publicStats() throws SQLException {
-        String sql = "select (select count(*) from pengguna where role = 'admin') as admins, "
-                + "(select count(*) from events where tanggal_selesai >= now()) as events";
-        try (Connection c = ConnectionDB.get();
-             PreparedStatement ps = c.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) {
-                return new int[]{rs.getInt("admins"), rs.getInt("events")};
-            }
-        }
-        return new int[]{0, 0};
     }
 
     public List<Ukm> listUkm() throws SQLException {

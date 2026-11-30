@@ -1,17 +1,10 @@
 package frontend;
 
 import backend.AuthDAO;
-import backend.ConnectionDB;
-import frontend.components.RoundedButton;
-import frontend.components.RoundedPanel;
-import frontend.components.RoundedPasswordField;
-import frontend.components.RoundedTextField;
-import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.GridBagLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -19,31 +12,34 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
+import javax.swing.JTextField;
 import model.Admin;
 import model.Ukm;
 
 public class RegisterFrame extends JFrame {
 
-    private final RoundedTextField namaField = new RoundedTextField("Nama lengkap admin");
-    private final RoundedTextField nimField = new RoundedTextField("NIM / NIP / NIK (opsional)");
-    private final RoundedTextField emailField = new RoundedTextField("admin@polinema.ac.id");
-    private final RoundedTextField hpField = new RoundedTextField("08xxxxxxxxxx");
+    private final JTextField namaField = Ui.field();
+    private final JTextField nimField = Ui.field();
+    private final JTextField emailField = Ui.field();
+    private final JTextField hpField = Ui.field();
     private final JComboBox<Ukm> ukmCombo = Ui.comboObjects();
-    private final RoundedPasswordField passwordField = new RoundedPasswordField("Minimal 8 karakter");
-    private final RoundedPasswordField confirmField = new RoundedPasswordField("Ulangi kata sandi");
+    private final JPasswordField passwordField = Ui.password();
+    private final JPasswordField confirmField = Ui.password();
     private final JLabel errorLabel = Ui.label(" ", Theme.regular(12), Theme.DANGER_FG);
-    private final RoundedButton submit = RoundedButton.primary("Daftar Sekarang");
+    private final JButton submit = Ui.button("Daftar Sekarang");
 
     public RegisterFrame() {
         setTitle("EventIn - Registrasi Admin");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(720, 720));
-        setSize(780, 860);
+        setMinimumSize(new Dimension(600, 640));
+        setSize(640, 760);
         setLocationRelativeTo(null);
         setContentPane(buildContent());
         loadUkm();
@@ -52,18 +48,16 @@ public class RegisterFrame extends JFrame {
     private JPanel buildContent() {
         JPanel root = new JPanel(new GridBagLayout());
         root.setBackground(Theme.BG);
-        root.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         JPanel card = new JPanel();
-        card.setOpaque(false);
+        card.setBackground(Color.WHITE);
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setPreferredSize(new Dimension(600, 760));
-        card.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.BORDER),
+                BorderFactory.createEmptyBorder(24, 28, 24, 28)));
 
-        JPanel top = new JPanel(new BorderLayout());
-        top.setOpaque(false);
-        top.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel back = Ui.label("← Kembali ke Login", Theme.bold(12), Theme.PRIMARY);
+        back.setAlignmentX(Component.LEFT_ALIGNMENT);
         back.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         back.addMouseListener(new MouseAdapter() {
             @Override
@@ -72,68 +66,53 @@ public class RegisterFrame extends JFrame {
                 dispose();
             }
         });
-        top.add(back, BorderLayout.WEST);
-        card.add(top);
-        card.add(Box.createVerticalStrut(14));
+        card.add(back);
+        card.add(Box.createVerticalStrut(16));
 
-        JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        brand.setOpaque(false);
-        brand.setAlignmentX(Component.LEFT_ALIGNMENT);
-        brand.add(LoginFrame.logo(36));
-        JPanel brandText = new JPanel();
-        brandText.setOpaque(false);
-        brandText.setLayout(new BoxLayout(brandText, BoxLayout.Y_AXIS));
-        brandText.add(Ui.label("EventIn", Theme.bold(17), Theme.TEXT));
-        brandText.add(Ui.label("Registrasi Admin Organisasi", Theme.regular(10), Theme.MUTED));
-        brand.add(brandText);
-        card.add(brand);
-        card.add(Box.createVerticalStrut(22));
-
-        card.add(Ui.label("Daftar sebagai Admin", Theme.bold(25), Theme.TEXT));
+        card.add(left(Ui.title("Daftar sebagai Admin")));
         card.add(Box.createVerticalStrut(5));
-        card.add(Ui.label("<html>Akun admin terhubung ke satu UKM dan dapat mengelola event UKM tersebut.</html>",
-                Theme.regular(12), Theme.MUTED));
+        card.add(left(Ui.subtitle("Akun admin terhubung ke satu UKM dan mengelola event UKM tersebut.")));
         card.add(Box.createVerticalStrut(20));
 
-        card.add(Ui.formField("Nama Lengkap *", namaField, ""));
+        card.add(Ui.formField("Nama Lengkap *", namaField, null));
         card.add(Box.createVerticalStrut(12));
-        card.add(Ui.formField("Nomor Induk (NIM / NIP / NIK)", nimField, ""));
+        card.add(Ui.formField("Nomor Induk (NIM / NIP / NIK)", nimField, null));
         card.add(Box.createVerticalStrut(12));
         card.add(Ui.formField("Email Admin *", emailField, "Gunakan email aktif yang belum terdaftar."));
         card.add(Box.createVerticalStrut(12));
-        card.add(Ui.formField("No. Telepon (WhatsApp)", hpField, ""));
+        card.add(Ui.formField("No. Telepon (WhatsApp)", hpField, null));
         card.add(Box.createVerticalStrut(12));
-        card.add(Ui.formField("Asal Organisasi (UKM) *", ukmCombo, ""));
+        card.add(Ui.formField("Asal Organisasi (UKM) *", ukmCombo, null));
         card.add(Box.createVerticalStrut(12));
         card.add(Ui.formField("Kata Sandi *", passwordField, "Minimal 8 karakter."));
         card.add(Box.createVerticalStrut(12));
-        card.add(Ui.formField("Ulangi Kata Sandi *", confirmField, ""));
+        card.add(Ui.formField("Ulangi Kata Sandi *", confirmField, null));
 
-        errorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         card.add(Box.createVerticalStrut(10));
-        card.add(errorLabel);
-        card.add(Box.createVerticalStrut(6));
+        card.add(left(errorLabel));
 
         submit.setAlignmentX(Component.LEFT_ALIGNMENT);
-        submit.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
-        submit.setPreferredSize(new Dimension(560, 44));
+        submit.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         submit.addActionListener(e -> doRegister());
+        card.add(Box.createVerticalStrut(6));
         card.add(submit);
-        card.add(Box.createVerticalStrut(10));
-        card.add(Ui.hint("Dengan mendaftar, akun Anda langsung memiliki role admin di database."));
+
+        card.setPreferredSize(new Dimension(520, card.getPreferredSize().height));
 
         JScrollPane scroll = new JScrollPane(card);
-        scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-        scroll.setBackground(Color.WHITE);
-        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(Theme.BG);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
-        scroll.setPreferredSize(new Dimension(640, 780));
-
-        RoundedPanel holder = new RoundedPanel(new BorderLayout(), 14, Color.WHITE, Theme.BORDER);
-        holder.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
-        holder.add(scroll, BorderLayout.CENTER);
-        root.add(holder);
+        scroll.setPreferredSize(new Dimension(560, 700));
+        root.add(scroll);
         return root;
+    }
+
+    private static Component left(Component c) {
+        if (c instanceof javax.swing.JComponent) {
+            ((javax.swing.JComponent) c).setAlignmentX(Component.LEFT_ALIGNMENT);
+        }
+        return c;
     }
 
     private void loadUkm() {

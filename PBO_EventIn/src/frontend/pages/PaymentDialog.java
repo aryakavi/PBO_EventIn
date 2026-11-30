@@ -4,19 +4,16 @@ import backend.PaymentDAO;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
-import frontend.components.BadgeLabel;
-import frontend.components.RoundedButton;
-import frontend.components.RoundedPanel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Window;
-import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -28,17 +25,17 @@ public class PaymentDialog extends JDialog {
     private final Admin admin;
     private final PaymentItem item;
     private final Runnable onChanged;
-    private final BadgeLabel statusBadge;
-    private final RoundedButton verifikasi = RoundedButton.success("Verifikasi / Lunas");
-    private final RoundedButton tolak = RoundedButton.danger("Tolak / Gagal");
-    private final RoundedButton menunggu = RoundedButton.secondary("Kembalikan ke Menunggu");
+    private final JLabel statusBadge;
+    private final JButton verifikasi = Ui.buttonSuccess("Verifikasi / Lunas");
+    private final JButton tolak = Ui.buttonDanger("Tolak / Gagal");
+    private final JButton menunggu = Ui.buttonSecondary("Kembalikan ke Menunggu");
 
     public PaymentDialog(Window owner, Admin admin, PaymentItem item, Runnable onChanged) {
         super(owner, "Periksa Transaksi", ModalityType.APPLICATION_MODAL);
         this.admin = admin;
         this.item = item;
         this.onChanged = onChanged;
-        this.statusBadge = new BadgeLabel(item.getStatusBayar(),
+        this.statusBadge = Ui.badge(item.getStatusBayar(),
                 Theme.statusBg(item.getStatusBayar()), Theme.statusFg(item.getStatusBayar()));
         setSize(640, 660);
         setMinimumSize(new Dimension(600, 620));
@@ -82,14 +79,13 @@ public class PaymentDialog extends JDialog {
         body.add(Box.createVerticalStrut(6));
         body.add(statusRow);
 
-        RoundedPanel warning = new RoundedPanel(new BorderLayout(10, 0), 10, new Color(0xFE, 0xF3, 0xC7), null);
+        JPanel warning = Ui.panel(new BorderLayout(10, 0), Theme.WARN_BG, null);
         warning.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
         warning.setAlignmentX(LEFT_ALIGNMENT);
         warning.setMaximumSize(new Dimension(Integer.MAX_VALUE, 70));
-        JLabel warn = Ui.label("<html><b>Catatan:</b> pembayaran diverifikasi manual oleh admin. "
+        warning.add(Ui.label("<html><b>Catatan:</b> pembayaran diverifikasi manual oleh admin. "
                 + "Pastikan nominal dan bukti transfer sesuai sebelum menekan tombol verifikasi.</html>",
-                Theme.regular(11), Theme.WARN_FG);
-        warning.add(warn, BorderLayout.CENTER);
+                Theme.regular(11), Theme.WARN_FG), BorderLayout.CENTER);
         body.add(Box.createVerticalStrut(14));
         body.add(warning);
 
@@ -100,9 +96,6 @@ public class PaymentDialog extends JDialog {
         footer.setLayout(new BoxLayout(footer, BoxLayout.Y_AXIS));
         JPanel buttons = new JPanel(new GridLayout(1, 3, 8, 0));
         buttons.setOpaque(false);
-        verifikasi.setFont(Theme.bold(12));
-        tolak.setFont(Theme.bold(12));
-        menunggu.setFont(Theme.bold(11));
         verifikasi.addActionListener(e -> update("Lunas"));
         tolak.addActionListener(e -> update("Ditolak"));
         menunggu.addActionListener(e -> update("Menunggu"));
@@ -111,7 +104,7 @@ public class PaymentDialog extends JDialog {
         buttons.add(verifikasi);
         footer.add(buttons);
         footer.add(Box.createVerticalStrut(8));
-        RoundedButton tutup = RoundedButton.ghost("Tutup");
+        JButton tutup = Ui.buttonGhost("Tutup");
         tutup.addActionListener(e -> dispose());
         JPanel closeRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         closeRow.setOpaque(false);

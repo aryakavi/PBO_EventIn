@@ -5,9 +5,6 @@ import backend.EventDAO;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
-import frontend.components.RoundedButton;
-import frontend.components.RoundedPanel;
-import frontend.components.RoundedTextField;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -23,6 +20,7 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
@@ -31,8 +29,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.SpinnerDateModel;
-import javax.swing.SwingUtilities;
 import model.Admin;
 import model.Category;
 import model.EventItem;
@@ -43,24 +41,24 @@ public class EventFormDialog extends JDialog {
     private final EventItem existing;
     private final Runnable onSaved;
 
-    private final RoundedTextField namaField = new RoundedTextField("Nama event resmi");
+    private final JTextField namaField = Ui.field();
     private final JComboBox<Category> kategoriCombo = Ui.comboObjects();
-    private final RoundedTextField posterField = new RoundedTextField("events/banner.png (opsional)");
+    private final JTextField posterField = Ui.field();
     private final JSpinner mulaiSpinner = dateSpinner();
     private final JSpinner selesaiSpinner = dateSpinner();
-    private final RoundedTextField kuotaField = new RoundedTextField("150");
-    private final RoundedTextField hargaField = new RoundedTextField("75000");
-    private final RoundedTextField lokasiField = new RoundedTextField("Aula Gedung C, Politeknik Negeri Malang");
+    private final JTextField kuotaField = Ui.field();
+    private final JTextField hargaField = Ui.field();
+    private final JTextField lokasiField = Ui.field();
     private final JTextArea deskripsiArea = new JTextArea(4, 20);
     private final JLabel errorLabel = Ui.label(" ", Theme.regular(12), Theme.DANGER_FG);
-    private final RoundedButton simpan;
+    private final JButton simpan;
 
     public EventFormDialog(Window owner, Admin admin, EventItem existing, Runnable onSaved) {
         super(owner, existing == null ? "Buat Event Baru" : "Edit Event", ModalityType.APPLICATION_MODAL);
         this.admin = admin;
         this.existing = existing;
         this.onSaved = onSaved;
-        simpan = RoundedButton.primary(existing == null ? "Simpan Event" : "Simpan Perubahan");
+        simpan = Ui.button(existing == null ? "Simpan Event" : "Simpan Perubahan");
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setSize(720, 840);
         setMinimumSize(new Dimension(680, 720));
@@ -170,7 +168,7 @@ public class EventFormDialog extends JDialog {
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttons.setOpaque(false);
-        RoundedButton batal = RoundedButton.secondary("Batal");
+        JButton batal = Ui.buttonSecondary("Batal");
         batal.addActionListener(e -> dispose());
         simpan.addActionListener(e -> save());
         buttons.add(batal);
@@ -183,7 +181,7 @@ public class EventFormDialog extends JDialog {
         JPanel row = new JPanel(new BorderLayout(8, 0));
         row.setOpaque(false);
         row.add(posterField, BorderLayout.CENTER);
-        RoundedButton pilih = RoundedButton.secondary("Pilih...");
+        JButton pilih = Ui.buttonSecondary("Pilih...");
         pilih.setPreferredSize(new Dimension(86, 40));
         pilih.addActionListener(e -> {
             JFileChooser chooser = new JFileChooser();

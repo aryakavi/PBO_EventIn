@@ -3,20 +3,14 @@ package frontend.pages;
 import backend.PaymentDAO;
 import backend.ReportDAO;
 import frontend.Async;
-import frontend.MainFrame;
 import frontend.Theme;
 import frontend.Ui;
-import frontend.components.RoundedButton;
-import frontend.components.RoundedPanel;
-import frontend.components.StatusBadgeRenderer;
 import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.util.List;
-import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -29,25 +23,24 @@ import model.PaymentItem;
 public class DashboardPage extends JPanel implements Refreshable {
 
     private final Admin admin;
-    private final MainFrame mainFrame;
     private final JPanel kpiRow = Ui.kpiRow(16);
     private final DefaultTableModel model;
     private final JTable table;
     private final JLabel updatedLabel = Ui.label("", Theme.regular(10), Theme.MUTED_LIGHT);
 
-    public DashboardPage(Admin admin, MainFrame mainFrame) {
+    public DashboardPage(Admin admin) {
         this.admin = admin;
-        this.mainFrame = mainFrame;
         setLayout(new BorderLayout());
         setBackground(Theme.BG);
 
-        RoundedButton create = RoundedButton.primary("+ Buat Event Baru");
-        create.addActionListener(e -> new EventFormDialog(mainFrame, admin, null, this::refreshData).setVisible(true));
+        JButton create = Ui.button("+ Buat Event Baru");
+        create.addActionListener(e -> new EventFormDialog(this.getTopLevelAncestor() == null ? null
+                : (java.awt.Window) this.getTopLevelAncestor(), admin, null, this::refreshData).setVisible(true));
 
         model = Ui.readOnlyModel("Event", "Tanggal Daftar", "Peserta", "Status");
         table = new JTable(model);
         Ui.styleTable(table, new int[]{360, 170, 220, 130});
-        table.getColumnModel().getColumn(3).setCellRenderer(new StatusBadgeRenderer());
+        table.getColumnModel().getColumn(3).setCellRenderer(Ui.statusRenderer());
 
         JPanel body = new JPanel(new BorderLayout(0, 18));
         body.setOpaque(false);
@@ -59,7 +52,7 @@ public class DashboardPage extends JPanel implements Refreshable {
         top.add(kpiRow);
         body.add(top, BorderLayout.NORTH);
 
-        RoundedPanel tableCard = Ui.card(new BorderLayout(0, 12));
+        JPanel tableCard = Ui.card(new BorderLayout(0, 12));
         JPanel tableHeader = new JPanel(new BorderLayout());
         tableHeader.setOpaque(false);
         JPanel titles = new JPanel();
@@ -72,10 +65,6 @@ public class DashboardPage extends JPanel implements Refreshable {
         JPanel rightHeader = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rightHeader.setOpaque(false);
         rightHeader.add(updatedLabel);
-        RoundedButton all = RoundedButton.secondary("Lihat Pembayaran");
-        all.setFont(Theme.bold(11));
-        all.addActionListener(e -> mainFrame.openPage("payment"));
-        rightHeader.add(all);
         tableHeader.add(rightHeader, BorderLayout.EAST);
         tableCard.add(tableHeader, BorderLayout.NORTH);
 
@@ -102,13 +91,13 @@ public class DashboardPage extends JPanel implements Refreshable {
 
             kpiRow.removeAll();
             kpiRow.add(Ui.kpiCard("Total Event", String.valueOf(stats.getTotalEvent()),
-                    "Event yang Anda kelola", true));
+                    "Event yang Anda kelola"));
             kpiRow.add(Ui.kpiCard("Total Peserta", Ui.number(stats.getTotalPeserta()),
-                    "Seluruh tiket pada event Anda", true));
+                    "Seluruh tiket pada event Anda"));
             kpiRow.add(Ui.kpiCard("Pendapatan Bersih", stats.getPendapatanTampil(),
-                    stats.getPembayaranMenunggu() + " pembayaran menunggu", stats.getPembayaranMenunggu() == 0));
+                    stats.getPembayaranMenunggu() + " pembayaran menunggu"));
             kpiRow.add(Ui.kpiCard("Event Aktif", String.valueOf(stats.getEventAktif()),
-                    "Event yang belum selesai", true));
+                    "Event yang belum selesai"));
             kpiRow.revalidate();
             kpiRow.repaint();
 

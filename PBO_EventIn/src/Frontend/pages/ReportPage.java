@@ -4,17 +4,14 @@ import backend.ReportDAO;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
-import frontend.components.RoundedButton;
-import frontend.components.RoundedPanel;
-import frontend.components.StatusBadgeRenderer;
 import java.awt.BorderLayout;
 import java.io.File;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -39,10 +36,10 @@ public class ReportPage extends JPanel implements Refreshable {
         setBackground(Theme.BG);
 
         Ui.styleTable(table, new int[]{180, 240, 130, 120, 140});
-        table.getColumnModel().getColumn(2).setCellRenderer(new StatusBadgeRenderer());
-        table.getColumnModel().getColumn(3).setCellRenderer(new StatusBadgeRenderer());
+        table.getColumnModel().getColumn(2).setCellRenderer(Ui.statusRenderer());
+        table.getColumnModel().getColumn(3).setCellRenderer(Ui.statusRenderer());
 
-        RoundedButton export = RoundedButton.secondary("Ekspor CSV");
+        JButton export = Ui.buttonSecondary("Ekspor CSV");
         export.addActionListener(e -> exportCsv());
 
         JPanel body = new JPanel(new BorderLayout(0, 16));
@@ -55,12 +52,11 @@ public class ReportPage extends JPanel implements Refreshable {
     }
 
     private JPanel buildTableCard() {
-        RoundedPanel card = Ui.card(new BorderLayout(0, 12));
+        JPanel card = Ui.card(new BorderLayout(0, 12));
         JPanel head = new JPanel(new BorderLayout());
         head.setOpaque(false);
         head.add(Ui.label("Rekap Peserta", Theme.bold(15), Theme.TEXT), BorderLayout.WEST);
-        JLabel right = info;
-        head.add(right, BorderLayout.EAST);
+        head.add(info, BorderLayout.EAST);
         card.add(head, BorderLayout.NORTH);
         card.add(Ui.tableScroll(table), BorderLayout.CENTER);
         return card;
@@ -88,8 +84,7 @@ public class ReportPage extends JPanel implements Refreshable {
                 pw.println(csv(r.getNama()) + ";" + csv(r.getEmail()) + ";" + csv(r.getStatusBayar())
                         + ";" + csv(r.getHadirTampil()) + ";" + csv(r.getStatusSertifikat()));
             }
-            JOptionPane.showMessageDialog(this, "Laporan tersimpan di:\n" + target.getAbsolutePath(),
-                    "Ekspor Berhasil", JOptionPane.INFORMATION_MESSAGE);
+            Ui.success(this, "Laporan tersimpan di:\n" + target.getAbsolutePath());
         } catch (Exception ex) {
             Ui.error(this, "Gagal mengekspor CSV: " + ex.getMessage());
         }
@@ -125,13 +120,13 @@ public class ReportPage extends JPanel implements Refreshable {
 
             kpiRow.removeAll();
             kpiRow.add(Ui.kpiCard("Total Pendaftar", Ui.number(pendaftar),
-                    "Tiket pada semua event Anda", true));
+                    "Tiket pada semua event Anda"));
             kpiRow.add(Ui.kpiCard("Total Hadir", Ui.number(hadir),
-                    "Peserta yang sudah check-in", true));
+                    "Peserta yang sudah check-in"));
             kpiRow.add(Ui.kpiCard("Pendapatan", stats.getPendapatanTampil(),
-                    "Dari tiket berstatus Lunas", true));
+                    "Dari tiket berstatus Lunas"));
             kpiRow.add(Ui.kpiCard("Tingkat Kehadiran", String.format("%.1f%%", rate),
-                    "Hadir dibanding total pendaftar", rate >= 50));
+                    "Hadir dibanding total pendaftar"));
             kpiRow.revalidate();
             kpiRow.repaint();
 

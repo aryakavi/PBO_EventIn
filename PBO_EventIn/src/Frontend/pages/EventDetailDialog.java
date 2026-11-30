@@ -4,8 +4,6 @@ import backend.EventDAO;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
-import frontend.components.RoundedButton;
-import frontend.components.StatusBadgeRenderer;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -16,6 +14,7 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -65,7 +64,7 @@ public class EventDetailDialog extends JDialog {
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actions.setOpaque(false);
         actions.add(Ui.badgeRow(event.getStatus(), Theme.statusBg(event.getStatus()), Theme.statusFg(event.getStatus())));
-        RoundedButton edit = RoundedButton.primary("Edit Event");
+        JButton edit = Ui.button("Edit Event");
         edit.addActionListener(e -> {
             new EventFormDialog(this, admin, event, () -> {
                 if (onChanged != null) {
@@ -89,8 +88,8 @@ public class EventDetailDialog extends JDialog {
         info.setPreferredSize(new Dimension(10, 130));
 
         Ui.styleTable(table, new int[]{170, 210, 110, 100, 110, 90});
-        table.getColumnModel().getColumn(4).setCellRenderer(new StatusBadgeRenderer());
-        table.getColumnModel().getColumn(5).setCellRenderer(new StatusBadgeRenderer());
+        table.getColumnModel().getColumn(4).setCellRenderer(Ui.statusRenderer());
+        table.getColumnModel().getColumn(5).setCellRenderer(Ui.statusRenderer());
 
         JPanel tableHeader = new JPanel(new BorderLayout());
         tableHeader.setOpaque(false);
@@ -111,7 +110,7 @@ public class EventDetailDialog extends JDialog {
 
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         footer.setOpaque(false);
-        RoundedButton tutup = RoundedButton.secondary("Tutup");
+        JButton tutup = Ui.buttonSecondary("Tutup");
         tutup.addActionListener(e -> dispose());
         footer.add(tutup);
         root.add(footer, BorderLayout.SOUTH);

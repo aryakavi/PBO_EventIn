@@ -4,9 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 /**
  * Satu pintu koneksi ke database Supabase (PostgreSQL).
@@ -77,26 +75,6 @@ public final class ConnectionDB {
     private static String password() {
         String v = System.getenv("EVENTIN_DB_PASSWORD");
         return v == null || v.isBlank() ? DEFAULT_PASSWORD : v;
-    }
-
-    /** Uji koneksi dan kembalikan versi server untuk indikator status di UI. */
-    public static String testConnection() {
-        for (int attempt = 0; attempt < 2; attempt++) {
-            try (Statement st = get().createStatement();
-                 ResultSet rs = st.executeQuery("select version()")) {
-                if (rs.next()) {
-                    String version = rs.getString(1);
-                    return version.length() > 60 ? version.substring(0, 60) + "..." : version;
-                }
-                return "Terhubung";
-            } catch (SQLException ex) {
-                close();
-                if (attempt == 1) {
-                    return "Gagal: " + ex.getMessage();
-                }
-            }
-        }
-        return "Gagal";
     }
 
     public static synchronized void close() {

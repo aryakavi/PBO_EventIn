@@ -14,7 +14,8 @@ public class PaymentDAO {
     public List<PaymentItem> listByAdmin(int idAdminUkm) throws SQLException {
         List<PaymentItem> list = new ArrayList<>();
         String sql = "select t.id_tiket, p.nama, p.email, e.nama_event, e.harga as nominal, t.status_bayar, "
-                + "pm.bukti_pembayaran, pm.metode, pm.waktu_unggah, t.tanggal_daftar "
+                + "pm.bukti_pembayaran, pm.waktu_unggah, t.tanggal_daftar, "
+                + "e.payment_method::text as metode "
                 + "from tiket t "
                 + "join pengguna p on p.id_pengguna = t.id_pengguna "
                 + "join events e on e.id_event = t.id_event "

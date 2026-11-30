@@ -101,20 +101,6 @@ public class AuthDAO {
         }
     }
 
-    /** Angka ringkas untuk panel informasi di halaman login. */
-    public int[] publicStats() throws SQLException {
-        String sql = "select (select count(*) from pengguna where role = 'admin') as admins, "
-                + "(select count(*) from events where tanggal_selesai >= now()) as events";
-        try (Connection c = ConnectionDB.get();
-             PreparedStatement ps = c.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) {
-                return new int[]{rs.getInt("admins"), rs.getInt("events")};
-            }
-        }
-        return new int[]{0, 0};
-    }
-
     public List<Ukm> listUkm() throws SQLException {
         List<Ukm> list = new ArrayList<>();
         String sql = "select id_ukm, nama_ukm, singkatan from ukm order by singkatan";

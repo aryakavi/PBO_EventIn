@@ -16,8 +16,6 @@ public final class Theme {
     public static final Color SIDEBAR_ACTIVE = new Color(0x1E, 0x29, 0x3B);
     public static final Color SIDEBAR_TEXT = new Color(0x94, 0xA3, 0xB8);
     public static final Color PRIMARY = new Color(0xF9, 0x73, 0x16);
-    public static final Color PRIMARY_DARK = new Color(0xEA, 0x58, 0x0C);
-    public static final Color PRIMARY_SOFT = new Color(0xFF, 0xED, 0xD5);
     public static final Color TEXT = new Color(0x0F, 0x17, 0x2A);
     public static final Color MUTED = new Color(0x64, 0x74, 0x8B);
     public static final Color MUTED_LIGHT = new Color(0x94, 0xA3, 0xB8);
@@ -52,15 +50,11 @@ public final class Theme {
         return Font.SANS_SERIF;
     }
 
-    public static Font font(int style, int size) {
+    private static Font font(int style, int size) {
         return new Font(FAMILY, style, size);
     }
 
     public static Font regular(int size) {
-        return font(Font.PLAIN, size);
-    }
-
-    public static Font medium(int size) {
         return font(Font.PLAIN, size);
     }
 
@@ -126,20 +120,5 @@ public final class Theme {
             default:
                 return INFO_FG;
         }
-    }
-
-    public static String rupiah(double value) {
-        return "Rp " + String.format("%,.0f", value).replace(',', '.');
-    }
-
-    public static String initials(String name) {
-        if (name == null || name.trim().isEmpty()) {
-            return "A";
-        }
-        String[] parts = name.trim().split("\\s+");
-        if (parts.length == 1) {
-            return parts[0].substring(0, 1).toUpperCase();
-        }
-        return (parts[0].substring(0, 1) + parts[1].substring(0, 1)).toUpperCase();
     }
 }

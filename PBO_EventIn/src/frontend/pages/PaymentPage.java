@@ -4,10 +4,6 @@ import backend.PaymentDAO;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
-import frontend.components.RoundedButton;
-import frontend.components.RoundedPanel;
-import frontend.components.RoundedTextField;
-import frontend.components.StatusBadgeRenderer;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -16,11 +12,12 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.RowFilter;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -37,7 +34,7 @@ public class PaymentPage extends JPanel implements Refreshable {
     private final JTable table = new JTable(model);
     private final TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
     private final List<PaymentItem> items = new ArrayList<>();
-    private final RoundedTextField searchField = new RoundedTextField("Cari peserta / event...");
+    private final JTextField searchField = Ui.field();
     private final JComboBox<String> statusFilter = Ui.combo(
             "Semua Status", "Menunggu", "Lunas", "Ditolak", "Belum Bayar", "Batal");
     private final JLabel info = Ui.label("", Theme.regular(11), Theme.MUTED);
@@ -49,7 +46,7 @@ public class PaymentPage extends JPanel implements Refreshable {
 
         table.setRowSorter(sorter);
         Ui.styleTable(table, new int[]{90, 200, 300, 130, 120});
-        table.getColumnModel().getColumn(4).setCellRenderer(new StatusBadgeRenderer());
+        table.getColumnModel().getColumn(4).setCellRenderer(Ui.statusRenderer());
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -59,31 +56,28 @@ public class PaymentPage extends JPanel implements Refreshable {
             }
         });
 
-        RoundedButton refresh = RoundedButton.secondary("Muat Ulang");
-        refresh.addActionListener(e -> refreshData());
-
         JPanel body = new JPanel(new BorderLayout(0, 14));
         body.setOpaque(false);
         body.add(buildToolbar(), BorderLayout.NORTH);
         body.add(buildCard(), BorderLayout.CENTER);
 
         add(Ui.page("Verifikasi Pembayaran", "Periksa bukti pembayaran peserta dan ubah status tiket event Anda.",
-                refresh, body), BorderLayout.CENTER);
+                null, body), BorderLayout.CENTER);
     }
 
     private JPanel buildToolbar() {
-        RoundedPanel bar = new RoundedPanel(new BorderLayout(12, 0), 10, Theme.WHITE, Theme.BORDER);
-        bar.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+        JPanel bar = Ui.card(new BorderLayout(12, 0));
 
-        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         left.setOpaque(false);
-        searchField.setPreferredSize(new Dimension(260, 38));
+        left.add(Ui.label("Cari", Theme.regular(12), Theme.MUTED));
+        searchField.setPreferredSize(new Dimension(240, 34));
         left.add(searchField);
-        statusFilter.setPreferredSize(new Dimension(160, 38));
+        statusFilter.setPreferredSize(new Dimension(160, 34));
         left.add(statusFilter);
         bar.add(left, BorderLayout.WEST);
 
-        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         right.setOpaque(false);
         right.add(info);
         bar.add(right, BorderLayout.EAST);
@@ -109,18 +103,14 @@ public class PaymentPage extends JPanel implements Refreshable {
     }
 
     private JPanel buildCard() {
-        RoundedPanel card = Ui.card(new BorderLayout(0, 12));
+        JPanel card = Ui.card(new BorderLayout(0, 12));
         card.add(Ui.tableScroll(table), BorderLayout.CENTER);
 
-        JPanel footer = new JPanel(new BorderLayout());
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         footer.setOpaque(false);
-        footer.add(Ui.hint("Klik dua kali baris untuk memeriksa transaksi."), BorderLayout.WEST);
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        buttons.setOpaque(false);
-        RoundedButton periksa = RoundedButton.primary("Periksa Transaksi");
+        JButton periksa = Ui.button("Periksa Transaksi");
         periksa.addActionListener(e -> openDetail());
-        buttons.add(periksa);
-        footer.add(buttons, BorderLayout.EAST);
+        footer.add(periksa);
         card.add(footer, BorderLayout.SOUTH);
         return card;
     }
