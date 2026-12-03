@@ -1,6 +1,6 @@
-package frontend.pages;
+package frontend.forms;
 
-import backend.CheckinDAO;
+import backend.Checkin;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
@@ -20,21 +20,21 @@ import model.Admin;
 import model.CheckinResult;
 import model.CheckinRow;
 
-public class CheckinPage extends javax.swing.JPanel implements Refreshable {
+public class CheckinForm extends javax.swing.JPanel implements Refreshable {
 
     private final Admin admin;
     private final DefaultTableModel model = Ui.readOnlyModel(
             "Peserta", "Event", "Kode Tiket", "Waktu Check-in");
     private CheckinResult current;
 
-    public CheckinPage(Admin admin) {
+    public CheckinForm(Admin admin) {
         this.admin = admin;
         initComponents();
         applyTheme();
     }
 
     private void applyTheme() {
-        Ui.stylePage(this);
+        Ui.styleForm(this);
         Ui.styleCard(scanCard);
         Ui.styleCard(resultCard);
         Ui.styleCard(historyCard);
@@ -78,7 +78,7 @@ public class CheckinPage extends javax.swing.JPanel implements Refreshable {
             return;
         }
         setBusy(true, "Mencari...");
-        Async.run(() -> new CheckinDAO().findByCode(kode, admin.getIdAdminUkm()), result -> {
+        Async.run(() -> new Checkin().findByCode(kode, admin.getIdAdminUkm()), result -> {
             setBusy(false, null);
             current = result;
             if (result == null) {
@@ -114,7 +114,7 @@ public class CheckinPage extends javax.swing.JPanel implements Refreshable {
         setBusy(true, "Menyimpan...");
         int idTiket = current.getIdTiket();
         Async.run(() -> {
-            new CheckinDAO().checkin(idTiket, admin.getIdAdminUkm());
+            new Checkin().checkin(idTiket, admin.getIdAdminUkm());
             return true;
         }, ok -> {
             setBusy(false, null);
@@ -204,7 +204,7 @@ public class CheckinPage extends javax.swing.JPanel implements Refreshable {
     @Override
     public void refreshData() {
         int id = admin.getIdAdminUkm();
-        Async.run(() -> new CheckinDAO().history(id), (List<CheckinRow> list) -> {
+        Async.run(() -> new Checkin().history(id), (List<CheckinRow> list) -> {
             model.setRowCount(0);
             for (CheckinRow r : list) {
                 model.addRow(new Object[]{r.getNama(), r.getNamaEvent(), r.getKodeQr(), r.getWaktuTampil()});

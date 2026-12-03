@@ -1,6 +1,6 @@
-package frontend.pages;
+package frontend.forms;
 
-import backend.EventDAO;
+import backend.Event;
 import frontend.Async;
 import frontend.Ui;
 import java.util.ArrayList;
@@ -15,7 +15,7 @@ import javax.swing.table.TableRowSorter;
 import model.Admin;
 import model.EventItem;
 
-public class EventPage extends javax.swing.JPanel implements Refreshable {
+public class EventForm extends javax.swing.JPanel implements Refreshable {
 
     private final Admin admin;
     private final DefaultTableModel model = Ui.readOnlyModel(
@@ -23,14 +23,14 @@ public class EventPage extends javax.swing.JPanel implements Refreshable {
     private final TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
     private final List<EventItem> events = new ArrayList<>();
 
-    public EventPage(Admin admin) {
+    public EventForm(Admin admin) {
         this.admin = admin;
         initComponents();
         applyTheme();
     }
 
     private void applyTheme() {
-        Ui.stylePage(this);
+        Ui.styleForm(this);
         Ui.styleCard(toolbarCard);
         Ui.styleCard(tableCard);
         Ui.styleButton(btnCreateEvent);
@@ -147,7 +147,7 @@ public class EventPage extends javax.swing.JPanel implements Refreshable {
             return;
         }
         Async.run(() -> {
-            new EventDAO().delete(e.getIdEvent(), admin.getIdAdminUkm());
+            new Event().delete(e.getIdEvent(), admin.getIdAdminUkm());
             return true;
         }, ok -> {
             Ui.success(this, "Event berhasil dihapus.");
@@ -159,7 +159,7 @@ public class EventPage extends javax.swing.JPanel implements Refreshable {
     public void refreshData() {
         int id = admin.getIdAdminUkm();
         infoLabel.setText("Memuat...");
-        Async.run(() -> new EventDAO().listByAdmin(id), (List<EventItem> list) -> {
+        Async.run(() -> new Event().listByAdmin(id), (List<EventItem> list) -> {
             events.clear();
             events.addAll(list);
             model.setRowCount(0);

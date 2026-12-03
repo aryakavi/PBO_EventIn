@@ -9,7 +9,7 @@ import java.util.List;
 import model.Admin;
 import model.Ukm;
 
-public class AuthDAO {
+public class Auth {
 
     /**
      * Login khusus role admin. Password diverifikasi memakai bcrypt (pgcrypto),

@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import model.PaymentItem;
 
-public class PaymentDAO {
+public class Payment {
 
     public List<PaymentItem> listByAdmin(int idAdminUkm) throws SQLException {
         List<PaymentItem> list = new ArrayList<>();

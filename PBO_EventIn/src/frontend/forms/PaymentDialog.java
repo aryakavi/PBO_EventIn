@@ -1,6 +1,6 @@
-package frontend.pages;
+package frontend.forms;
 
-import backend.PaymentDAO;
+import backend.Payment;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
@@ -98,7 +98,7 @@ public class PaymentDialog extends javax.swing.JDialog {
         }
         setBusy(true);
         Async.run(() -> {
-            new PaymentDAO().updateStatus(item.getIdTiket(), status, admin.getIdAdminUkm());
+            new Payment().updateStatus(item.getIdTiket(), status, admin.getIdAdminUkm());
             return true;
         }, ok -> {
             setBusy(false);

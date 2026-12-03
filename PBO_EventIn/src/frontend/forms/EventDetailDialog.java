@@ -1,6 +1,6 @@
-package frontend.pages;
+package frontend.forms;
 
-import backend.EventDAO;
+import backend.Event;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
@@ -95,7 +95,7 @@ public class EventDetailDialog extends javax.swing.JDialog {
     private void loadParticipants() {
         model.setRowCount(0);
         infoLabel.setText("Memuat peserta...");
-        Async.run(() -> new EventDAO().participants(event.getIdEvent(), admin.getIdAdminUkm()),
+        Async.run(() -> new Event().participants(event.getIdEvent(), admin.getIdAdminUkm()),
                 (List<Participant> list) -> {
                     model.setRowCount(0);
                     for (Participant p : list) {

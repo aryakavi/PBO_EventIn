@@ -136,7 +136,7 @@ public final class Ui {
         return p;
     }
 
-    public static void stylePage(JPanel p) {
+    public static void styleForm(JPanel p) {
         p.setBackground(Theme.BG);
         p.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
     }
@@ -167,7 +167,7 @@ public final class Ui {
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
-    public static JPanel page(String title, String subtitle, JComponent action, JComponent body) {
+    public static JPanel form(String title, String subtitle, JComponent action, JComponent body) {
         JPanel root = new JPanel(new BorderLayout(0, 18));
         root.setBackground(Theme.BG);
         root.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));

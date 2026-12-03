@@ -10,7 +10,7 @@ import java.util.List;
 import model.CheckinResult;
 import model.CheckinRow;
 
-public class CheckinDAO {
+public class Checkin {
 
     public CheckinResult findByCode(String kode, int idAdminUkm) throws SQLException {
         String sql = "select t.id_tiket, p.nama, p.email, e.nama_event, e.lokasi, t.kode_qr, t.status_bayar, "

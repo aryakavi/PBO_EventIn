@@ -1,6 +1,6 @@
-package frontend.pages;
+package frontend.forms;
 
-import backend.ReportDAO;
+import backend.Report;
 import frontend.Async;
 import frontend.Ui;
 import java.awt.GridLayout;
@@ -15,21 +15,21 @@ import model.Admin;
 import model.DashboardStats;
 import model.ReportRow;
 
-public class ReportPage extends javax.swing.JPanel implements Refreshable {
+public class ReportForm extends javax.swing.JPanel implements Refreshable {
 
     private final Admin admin;
     private final DefaultTableModel model = Ui.readOnlyModel(
             "Peserta", "Email", "Status Bayar", "Kehadiran", "Sertifikat");
     private List<ReportRow> rows;
 
-    public ReportPage(Admin admin) {
+    public ReportForm(Admin admin) {
         this.admin = admin;
         initComponents();
         applyTheme();
     }
 
     private void applyTheme() {
-        Ui.stylePage(this);
+        Ui.styleForm(this);
         Ui.styleCard(tableCard);
         Ui.styleButton(btnExport);
 
@@ -80,8 +80,8 @@ public class ReportPage extends javax.swing.JPanel implements Refreshable {
         int id = admin.getIdAdminUkm();
         infoLabel.setText("Memuat...");
         Async.run(() -> {
-            DashboardStats stats = new ReportDAO().dashboard(id);
-            List<ReportRow> list = new ReportDAO().rows(id);
+            DashboardStats stats = new Report().dashboard(id);
+            List<ReportRow> list = new Report().rows(id);
             return new Object[]{stats, list};
         }, result -> {
             DashboardStats stats = (DashboardStats) result[0];

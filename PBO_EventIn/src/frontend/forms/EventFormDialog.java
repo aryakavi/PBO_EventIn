@@ -1,7 +1,7 @@
-package frontend.pages;
+package frontend.forms;
 
-import backend.CategoryDAO;
-import backend.EventDAO;
+import backend.Kategori;
+import backend.Event;
 import frontend.Async;
 import frontend.Theme;
 import frontend.Ui;
@@ -114,7 +114,7 @@ public class EventFormDialog extends javax.swing.JDialog {
 
     private void loadCategories() {
         kategoriCombo.removeAllItems();
-        Async.run(() -> new CategoryDAO().list(), (List<Category> list) -> {
+        Async.run(() -> new Kategori().list(), (List<Category> list) -> {
             kategoriCombo.removeAllItems();
             for (Category c : list) {
                 kategoriCombo.addItem(c);
@@ -216,11 +216,11 @@ public class EventFormDialog extends javax.swing.JDialog {
         btnSimpan.setEnabled(false);
         btnSimpan.setText("Menyimpan...");
         Async.run(() -> {
-            EventDAO dao = new EventDAO();
+            Event event = new Event();
             if (existing == null) {
-                return dao.create(e, admin.getIdAdminUkm());
+                return event.create(e, admin.getIdAdminUkm());
             }
-            dao.update(e, admin.getIdAdminUkm());
+            event.update(e, admin.getIdAdminUkm());
             return e.getIdEvent();
         }, id -> {
             if (onSaved != null) {

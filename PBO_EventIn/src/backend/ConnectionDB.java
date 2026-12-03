@@ -10,7 +10,7 @@ import java.sql.SQLException;
  * Satu pintu koneksi ke database Supabase (PostgreSQL).
  * Project: aypwdgvqcizpsnccrfwc (region ap-southeast-1) via connection pooler.
  *
- * <p>{@link #get()} mengembalikan satu koneksi bersama. DAO memakai
+ * <p>{@link #get()} mengembalikan satu koneksi bersama. Kelas akses data memakai
  * try-with-resources, jadi koneksi yang dikembalikan dibungkus agar
  * {@code close()} tidak benar-benar menutup koneksi fisik. Dengan begitu
  * transaksi manual (misal registrasi admin) tetap berjalan pada koneksi yang sama.

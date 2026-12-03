@@ -9,7 +9,7 @@ import java.util.List;
 import model.DashboardStats;
 import model.ReportRow;
 
-public class ReportDAO {
+public class Report {
 
     public DashboardStats dashboard(int idAdminUkm) throws SQLException {
         String sql = "select "

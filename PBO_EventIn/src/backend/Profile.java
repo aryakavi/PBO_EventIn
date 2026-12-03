@@ -5,7 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import model.Admin;
 
-public class ProfileDAO {
+public class Profile {
 
     public Admin update(Admin admin, String nama, String nim, String email, String noHp, int idUkm)
             throws SQLException {
@@ -40,7 +40,7 @@ public class ProfileDAO {
                 ps.executeUpdate();
             }
             c.commit();
-            return new AuthDAO().refreshAdmin(admin.getIdPengguna(), admin.getIdAdminUkm());
+            return new Auth().refreshAdmin(admin.getIdPengguna(), admin.getIdAdminUkm());
         } catch (SQLException ex) {
             c.rollback();
             throw ex;

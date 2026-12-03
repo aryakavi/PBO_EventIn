@@ -1,6 +1,6 @@
-package frontend.pages;
+package frontend.forms;
 
-import backend.PaymentDAO;
+import backend.Payment;
 import frontend.Async;
 import frontend.Ui;
 import java.awt.Window;
@@ -16,7 +16,7 @@ import javax.swing.table.TableRowSorter;
 import model.Admin;
 import model.PaymentItem;
 
-public class PaymentPage extends javax.swing.JPanel implements Refreshable {
+public class PaymentForm extends javax.swing.JPanel implements Refreshable {
 
     private final Admin admin;
     private final DefaultTableModel model = Ui.readOnlyModel(
@@ -24,14 +24,14 @@ public class PaymentPage extends javax.swing.JPanel implements Refreshable {
     private final TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(model);
     private final List<PaymentItem> items = new ArrayList<>();
 
-    public PaymentPage(Admin admin) {
+    public PaymentForm(Admin admin) {
         this.admin = admin;
         initComponents();
         applyTheme();
     }
 
     private void applyTheme() {
-        Ui.stylePage(this);
+        Ui.styleForm(this);
         Ui.styleCard(toolbarCard);
         Ui.styleCard(tableCard);
         Ui.styleButton(btnPeriksa);
@@ -113,7 +113,7 @@ public class PaymentPage extends javax.swing.JPanel implements Refreshable {
     public void refreshData() {
         int id = admin.getIdAdminUkm();
         infoLabel.setText("Memuat...");
-        Async.run(() -> new PaymentDAO().listByAdmin(id), (List<PaymentItem> list) -> {
+        Async.run(() -> new Payment().listByAdmin(id), (List<PaymentItem> list) -> {
             items.clear();
             items.addAll(list);
             model.setRowCount(0);

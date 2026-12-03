@@ -1,7 +1,7 @@
-package frontend.pages;
+package frontend.forms;
 
-import backend.PaymentDAO;
-import backend.ReportDAO;
+import backend.Payment;
+import backend.Report;
 import frontend.Async;
 import frontend.Ui;
 import java.awt.GridLayout;
@@ -11,20 +11,20 @@ import model.Admin;
 import model.DashboardStats;
 import model.PaymentItem;
 
-public class DashboardPage extends javax.swing.JPanel implements Refreshable {
+public class DashboardForm extends javax.swing.JPanel implements Refreshable {
 
     private final Admin admin;
     private final DefaultTableModel model = Ui.readOnlyModel(
             "Event", "Tanggal Daftar", "Peserta", "Status");
 
-    public DashboardPage(Admin admin) {
+    public DashboardForm(Admin admin) {
         this.admin = admin;
         initComponents();
         applyTheme();
     }
 
     private void applyTheme() {
-        Ui.stylePage(this);
+        Ui.styleForm(this);
         Ui.styleCard(tableCard);
         Ui.styleButton(btnCreateEvent);
 
@@ -44,8 +44,8 @@ public class DashboardPage extends javax.swing.JPanel implements Refreshable {
         model.setRowCount(0);
         int id = admin.getIdAdminUkm();
         Async.run(() -> {
-            DashboardStats stats = new ReportDAO().dashboard(id);
-            List<PaymentItem> recent = new PaymentDAO().listByAdmin(id);
+            DashboardStats stats = new Report().dashboard(id);
+            List<PaymentItem> recent = new Payment().listByAdmin(id);
             return new Object[]{stats, recent};
         }, result -> {
             DashboardStats stats = (DashboardStats) result[0];

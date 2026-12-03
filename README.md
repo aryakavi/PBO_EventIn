@@ -25,27 +25,46 @@ Data selalu diambil langsung dari database Supabase, tanpa data contoh di dalam 
 
 ```
 src/
-├─ backend/      DAO + koneksi JDBC + Session
+├─ backend/      akses data + koneksi JDBC + Session
 │  ├─ ConnectionDB       koneksi tunggal (env override)
-│  ├─ AuthDAO            login, registrasi, daftar UKM
-│  ├─ ProfileDAO         update profil admin
-│  ├─ CategoryDAO        daftar kategori event
-│  ├─ EventDAO           CRUD event + daftar peserta
-│  ├─ PaymentDAO         daftar/ubah status pembayaran
-│  ├─ CheckinDAO         cari tiket + catat kehadiran + riwayat
-│  └─ ReportDAO          agregat dashboard + baris laporan
+│  ├─ Auth               login, registrasi, daftar UKM
+│  ├─ Profile            update profil admin
+│  ├─ Kategori           daftar kategori event
+│  ├─ Event              CRUD event + daftar peserta
+│  ├─ Payment            daftar/ubah status pembayaran
+│  ├─ Checkin            cari tiket + catat kehadiran + riwayat
+│  └─ Report             agregat dashboard + baris laporan
 ├─ model/        POJO data (Admin, EventItem, PaymentItem, ...)
 ├─ frontend/
 │  ├─ Theme, Ui, Async   token warna, komponen, helper, utas latar
-│  ├─ components/        panel/tombol/input rounded, badge, avatar
 │  ├─ LoginFrame, RegisterFrame, MainFrame
-│  └─ pages/             DashboardPage, EventPage, PaymentPage,
-│                        CheckinPage, ReportPage, ProfilePage + dialog
+│  └─ forms/             DashboardForm, EventForm, PaymentForm,
+│                        CheckinForm, ReportForm, ProfileForm + dialog
 └─ pbo_eventin/PBO_EventIn.java   entry point
 ```
 
 - Java dengan Ant (NetBeans), source/target 17.
-- Swing ditulis manual (tanpa file `.form`), tema mengikuti desain Figma.
+- Setiap layar punya pasangan `.java` + `.form`, sehingga dapat dibuka di
+  NetBeans Design view. Tema mengikuti desain Figma.
+
+### Daftar Form
+
+Ada 12 berkas form (3 `JFrame`, 6 `JPanel`, 3 `JDialog`):
+
+| Form | Berkas | Jenis | Fungsi |
+| --- | --- | --- | --- |
+| Login | `LoginFrame` | JFrame | Masuk admin |
+| Utama | `MainFrame` | JFrame | Kerangka dashboard + menu samping |
+| Registrasi | `RegisterFrame` | JFrame | Daftar admin baru |
+| Dashboard | `DashboardForm` | JPanel | Ringkasan KPI |
+| Event Saya | `EventForm` | JPanel | Kelola event UKM |
+| Pembayaran | `PaymentForm` | JPanel | Verifikasi pembayaran tiket |
+| Check-in | `CheckinForm` | JPanel | Check-in tiket |
+| Laporan | `ReportForm` | JPanel | Rekap + ekspor CSV |
+| Pengaturan | `ProfileForm` | JPanel | Ubah profil admin |
+| Detail Event | `EventDetailDialog` | JDialog | Daftar peserta event |
+| Form Event | `EventFormDialog` | JDialog | Tambah/ubah event |
+| Periksa Transaksi | `PaymentDialog` | JDialog | Verifikasi satu transaksi |
 - Semua query database berjalan di luar Event Dispatch Thread (`Async`).
 
 ## Kebutuhan
@@ -114,8 +133,8 @@ Catatan penting:
 
 ## Alur Utama
 
-1. **Login** → `AuthDAO.login` memverifikasi email, role, dan bcrypt.
-2. **Buat event** → kategori dimuat dari database, tanggal/kuota/harga divalidasi, lalu `EventDAO.create`.
+1. **Login** → `Auth.login` memverifikasi email, role, dan bcrypt.
+2. **Buat event** → kategori dimuat dari database, tanggal/kuota/harga divalidasi, lalu `Event.create`.
 3. **Verifikasi pembayaran** → status tiket diubah ke `Lunas`; hanya tiket `Lunas` yang bisa check-in.
 4. **Check-in** → kode tiket dicari (harus milik event UKM tersebut), lalu baris `kehadiran` dibuat.
 5. **Laporan** → agregat dihitung dari tiket + kehadiran; ekspor CSV memakai pemisah `;`.

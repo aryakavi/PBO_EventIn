@@ -1,7 +1,7 @@
-package frontend.pages;
+package frontend.forms;
 
-import backend.AuthDAO;
-import backend.ProfileDAO;
+import backend.Auth;
+import backend.Profile;
 import backend.Session;
 import frontend.Async;
 import frontend.MainFrame;
@@ -13,12 +13,12 @@ import javax.swing.BorderFactory;
 import model.Admin;
 import model.Ukm;
 
-public class ProfilePage extends javax.swing.JPanel implements Refreshable {
+public class ProfileForm extends javax.swing.JPanel implements Refreshable {
 
     private final Admin admin;
     private final MainFrame mainFrame;
 
-    public ProfilePage(Admin admin, MainFrame mainFrame) {
+    public ProfileForm(Admin admin, MainFrame mainFrame) {
         this.admin = admin;
         this.mainFrame = mainFrame;
         initComponents();
@@ -27,7 +27,7 @@ public class ProfilePage extends javax.swing.JPanel implements Refreshable {
     }
 
     private void applyTheme() {
-        Ui.stylePage(this);
+        Ui.styleForm(this);
         Ui.styleCard(identityCard);
         Ui.styleCard(formCard);
         Ui.styleButton(btnReset);
@@ -85,7 +85,7 @@ public class ProfilePage extends javax.swing.JPanel implements Refreshable {
         String nim = nimField.getText().trim();
         String hp = hpField.getText().trim();
 
-        Async.run(() -> new ProfileDAO().update(admin, nama, nim, email, hp, idUkm), updated -> {
+        Async.run(() -> new Profile().update(admin, nama, nim, email, hp, idUkm), updated -> {
             btnSimpan.setEnabled(true);
             btnSimpan.setText("Simpan Perubahan");
             if (updated == null) {
@@ -119,7 +119,7 @@ public class ProfilePage extends javax.swing.JPanel implements Refreshable {
 
     @Override
     public void refreshData() {
-        Async.run(() -> new AuthDAO().listUkm(), (List<Ukm> list) -> {
+        Async.run(() -> new Auth().listUkm(), (List<Ukm> list) -> {
             ukmCombo.removeAllItems();
             for (Ukm u : list) {
                 ukmCombo.addItem(u);

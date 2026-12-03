@@ -11,7 +11,7 @@ import java.util.List;
 import model.EventItem;
 import model.Participant;
 
-public class EventDAO {
+public class Event {
 
     private static final String BASE_SELECT = "select e.id_event, e.id_kategori, k.nama_kategori, e.nama_event, "
             + "e.deskripsi, e.tanggal_mulai, e.tanggal_selesai, e.lokasi, e.kuota, e.harga, e.poster, "

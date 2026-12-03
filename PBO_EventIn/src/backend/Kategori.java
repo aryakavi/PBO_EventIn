@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import model.Category;
 
-public class CategoryDAO {
+public class Kategori {
 
     public List<Category> list() throws SQLException {
         List<Category> list = new ArrayList<>();

@@ -1,6 +1,6 @@
 package frontend;
 
-import backend.AuthDAO;
+import backend.Auth;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.event.MouseAdapter;
@@ -54,7 +54,7 @@ public class RegisterFrame extends javax.swing.JFrame {
         ukmCombo.removeAllItems();
         ukmCombo.addItem(new Ukm(-1, "Memuat data UKM...", ""));
         ukmCombo.setEnabled(false);
-        Async.run(() -> new AuthDAO().listUkm(), (List<Ukm> list) -> {
+        Async.run(() -> new Auth().listUkm(), (List<Ukm> list) -> {
             ukmCombo.removeAllItems();
             for (Ukm u : list) {
                 ukmCombo.addItem(u);
@@ -100,7 +100,7 @@ public class RegisterFrame extends javax.swing.JFrame {
         btnSubmit.setEnabled(false);
         btnSubmit.setText("Menyimpan...");
         int idUkm = ((Ukm) selected).getId();
-        Async.run(() -> new AuthDAO().register(nama, nim, email, hp, idUkm, pass), (Admin admin) -> {
+        Async.run(() -> new Auth().register(nama, nim, email, hp, idUkm, pass), (Admin admin) -> {
             btnSubmit.setEnabled(true);
             btnSubmit.setText("Daftar Sekarang");
             Ui.success(this, "Registrasi admin berhasil. Silakan login dengan akun baru Anda.");

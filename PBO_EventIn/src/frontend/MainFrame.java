@@ -1,13 +1,13 @@
 package frontend;
 
 import backend.Session;
-import frontend.pages.CheckinPage;
-import frontend.pages.DashboardPage;
-import frontend.pages.EventPage;
-import frontend.pages.PaymentPage;
-import frontend.pages.ProfilePage;
-import frontend.pages.Refreshable;
-import frontend.pages.ReportPage;
+import frontend.forms.CheckinForm;
+import frontend.forms.DashboardForm;
+import frontend.forms.EventForm;
+import frontend.forms.PaymentForm;
+import frontend.forms.ProfileForm;
+import frontend.forms.Refreshable;
+import frontend.forms.ReportForm;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -34,7 +34,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     private final Admin admin;
     private final CardLayout cardLayout = new CardLayout();
-    private final Map<String, JPanel> pages = new LinkedHashMap<>();
+    private final Map<String, JPanel> forms = new LinkedHashMap<>();
     private final Map<String, JButton> menuButtons = new LinkedHashMap<>();
 
     public MainFrame(Admin admin) {
@@ -45,7 +45,7 @@ public class MainFrame extends javax.swing.JFrame {
         menuSectionLabel.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 0));
         headerNameLabel.setText(admin.getNama());
         headerRoleLabel.setText(admin.getSingkatanUkm() + " \u2022 ADMIN");
-        showPage("dashboard");
+        showForm("dashboard");
     }
 
     private void applyTheme() {
@@ -77,7 +77,7 @@ public class MainFrame extends javax.swing.JFrame {
         menuButtons.forEach((key, button) -> {
             button.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
             button.setBorder(BorderFactory.createEmptyBorder(9, 12, 9, 12));
-            button.addActionListener(e -> showPage(key));
+            button.addActionListener(e -> showForm(key));
             button.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseEntered(MouseEvent e) {
@@ -99,15 +99,15 @@ public class MainFrame extends javax.swing.JFrame {
 
     private String activeKey = "dashboard";
 
-    private void showPage(String key) {
-        JPanel page = pages.get(key);
-        if (page == null) {
-            page = createPage(key);
-            pages.put(key, page);
-            contentPanel.add(page, key);
+    private void showForm(String key) {
+        JPanel form = forms.get(key);
+        if (form == null) {
+            form = createForm(key);
+            forms.put(key, form);
+            contentPanel.add(form, key);
         }
-        if (page instanceof Refreshable) {
-            ((Refreshable) page).refreshData();
+        if (form instanceof Refreshable) {
+            ((Refreshable) form).refreshData();
         }
         cardLayout.show(contentPanel, key);
         markActive(key);
@@ -123,26 +123,26 @@ public class MainFrame extends javax.swing.JFrame {
         });
     }
 
-    private JPanel createPage(String key) {
+    private JPanel createForm(String key) {
         switch (key) {
             case "event":
-                return new EventPage(admin);
+                return new EventForm(admin);
             case "payment":
-                return new PaymentPage(admin);
+                return new PaymentForm(admin);
             case "checkin":
-                return new CheckinPage(admin);
+                return new CheckinForm(admin);
             case "report":
-                return new ReportPage(admin);
+                return new ReportForm(admin);
             case "profile":
-                return new ProfilePage(admin, this);
+                return new ProfileForm(admin, this);
             case "dashboard":
             default:
-                return new DashboardPage(admin);
+                return new DashboardForm(admin);
         }
     }
 
-    public void openPage(String key) {
-        showPage(key);
+    public void openForm(String key) {
+        showForm(key);
     }
 
     /** Dipanggil halaman profil setelah data admin berubah. */

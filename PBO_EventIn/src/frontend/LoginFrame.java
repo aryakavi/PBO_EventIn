@@ -1,6 +1,6 @@
 package frontend;
 
-import backend.AuthDAO;
+import backend.Auth;
 import backend.Session;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -58,7 +58,7 @@ public class LoginFrame extends javax.swing.JFrame {
         }
         errorLabel.setText(" ");
         setLoading(true);
-        Async.run(() -> new AuthDAO().login(email, password), admin -> {
+        Async.run(() -> new Auth().login(email, password), admin -> {
             setLoading(false);
             if (admin == null) {
                 errorLabel.setText("Email atau kata sandi salah, atau akun bukan admin.");
