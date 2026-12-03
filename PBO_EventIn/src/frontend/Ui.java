@@ -136,6 +136,37 @@ public final class Ui {
         return p;
     }
 
+    public static void stylePage(JPanel p) {
+        p.setBackground(Theme.BG);
+        p.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+    }
+
+    public static void styleCard(JPanel p) {
+        p.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.BORDER),
+                BorderFactory.createEmptyBorder(16, 16, 16, 16)));
+    }
+
+    public static void styleField(javax.swing.text.JTextComponent f) {
+        f.setFont(Theme.regular(13));
+        f.setForeground(Theme.TEXT);
+        f.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.BORDER),
+                BorderFactory.createEmptyBorder(6, 8, 6, 8)));
+    }
+
+    public static void styleButton(JButton b) {
+        b.setFont(Theme.bold(12));
+        b.setOpaque(true);
+        b.setContentAreaFilled(true);
+        b.setFocusPainted(false);
+        Color bg = b.getBackground();
+        b.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(bg.equals(Theme.WHITE) ? Theme.BORDER : bg),
+                BorderFactory.createEmptyBorder(7, 14, 7, 14)));
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    }
+
     public static JPanel page(String title, String subtitle, JComponent action, JComponent body) {
         JPanel root = new JPanel(new BorderLayout(0, 18));
         root.setBackground(Theme.BG);

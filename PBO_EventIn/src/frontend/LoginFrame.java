@@ -2,137 +2,51 @@ package frontend;
 
 import backend.AuthDAO;
 import backend.Session;
-import java.awt.Color;
-import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.GridBagLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JTextField;
-import javax.swing.SwingConstants;
 
-public class LoginFrame extends JFrame {
-
-    private final JTextField emailField = Ui.field();
-    private final JPasswordField passwordField = Ui.password();
-    private final JLabel errorLabel = Ui.label(" ", Theme.regular(12), Theme.DANGER_FG);
-    private final JButton loginButton = Ui.button("Masuk Sekarang");
+public class LoginFrame extends javax.swing.JFrame {
 
     public LoginFrame() {
-        setTitle("EventIn - Login Admin");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(520, 640));
-        setSize(560, 700);
-        setLocationRelativeTo(null);
-        setContentPane(buildContent());
-    }
-
-    private JPanel buildContent() {
-        JPanel root = new JPanel(new GridBagLayout());
-        root.setBackground(Theme.BG);
-
-        JPanel form = new JPanel();
-        form.setBackground(Color.WHITE);
-        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Theme.BORDER),
-                BorderFactory.createEmptyBorder(32, 34, 32, 34)));
-
-        form.add(brandRow());
-        form.add(Box.createVerticalStrut(26));
-        form.add(left(Ui.title("Masuk ke EventIn")));
-        form.add(Box.createVerticalStrut(6));
-        form.add(left(Ui.subtitle("Kelola event, verifikasi pembayaran, dan check-in tiket.")));
-        form.add(Box.createVerticalStrut(24));
-
-        form.add(Ui.formField("Email Admin", emailField, null));
-        form.add(Box.createVerticalStrut(14));
-        form.add(Ui.formField("Kata Sandi", passwordField, null));
-
-        JCheckBox show = new JCheckBox("Lihat kata sandi");
-        show.setOpaque(false);
-        show.setFont(Theme.regular(11));
-        show.setForeground(Theme.MUTED);
-        show.setFocusPainted(false);
-        show.addActionListener(e -> passwordField.setEchoChar(show.isSelected() ? (char) 0 : '\u2022'));
-        form.add(Box.createVerticalStrut(8));
-        form.add(left(show));
-
-        form.add(Box.createVerticalStrut(6));
-        form.add(left(errorLabel));
-
-        loginButton.setAlignmentX(Component.LEFT_ALIGNMENT);
-        loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        loginButton.addActionListener(e -> doLogin());
-        form.add(Box.createVerticalStrut(6));
-        form.add(loginButton);
-        form.add(Box.createVerticalStrut(18));
-
-        JPanel registerRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
-        registerRow.setOpaque(false);
-        registerRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        registerRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
-        registerRow.add(Ui.label("Belum memiliki akun admin?", Theme.regular(12), Theme.MUTED));
-        JLabel register = Ui.label("Daftar sebagai Admin", Theme.bold(12), Theme.PRIMARY);
-        register.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        register.addMouseListener(new MouseAdapter() {
+        initComponents();
+        applyTheme();
+        registerLink.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        registerLink.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 new RegisterFrame().setVisible(true);
                 dispose();
             }
         });
-        registerRow.add(register);
-        form.add(registerRow);
-
-        form.setPreferredSize(new Dimension(420, form.getPreferredSize().height));
-        root.add(form);
-        return root;
+        showPasswordCheck.addActionListener(
+                e -> passwordField.setEchoChar(showPasswordCheck.isSelected() ? (char) 0 : '\u2022'));
+        loginButton.addActionListener(e -> doLogin());
     }
 
-    private JPanel brandRow() {
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        row.setOpaque(false);
-        row.setAlignmentX(Component.LEFT_ALIGNMENT);
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        row.add(logo(36));
-        JPanel texts = new JPanel();
-        texts.setOpaque(false);
-        texts.setLayout(new BoxLayout(texts, BoxLayout.Y_AXIS));
-        texts.add(Ui.label("EventIn", Theme.bold(18), Theme.TEXT));
-        texts.add(Ui.label("Dashboard Penyelenggara", Theme.regular(10), Theme.MUTED));
-        row.add(texts);
-        return row;
+    private void applyTheme() {
+        getContentPane().setBackground(Theme.BG);
+        setMinimumSize(new Dimension(520, 640));
+        setSize(560, 700);
+        setLocationRelativeTo(null);
+
+        loginCard.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.BORDER),
+                BorderFactory.createEmptyBorder(32, 34, 32, 34)));
+        emailField.setBorder(fieldBorder());
+        passwordField.setBorder(fieldBorder());
+        loginButton.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.PRIMARY),
+                BorderFactory.createEmptyBorder(7, 14, 7, 14)));
+        loginButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
-    static JLabel logo(int size) {
-        JLabel logo = new JLabel("EI", SwingConstants.CENTER);
-        logo.setOpaque(true);
-        logo.setBackground(Theme.PRIMARY);
-        logo.setForeground(Color.WHITE);
-        logo.setFont(Theme.bold(Math.round(size * 0.42f)));
-        logo.setPreferredSize(new Dimension(size, size));
-        logo.setMinimumSize(new Dimension(size, size));
-        logo.setMaximumSize(new Dimension(size, size));
-        return logo;
-    }
-
-    private static Component left(Component c) {
-        if (c instanceof javax.swing.JComponent) {
-            ((javax.swing.JComponent) c).setAlignmentX(Component.LEFT_ALIGNMENT);
-        }
-        return c;
+    private static javax.swing.border.Border fieldBorder() {
+        return BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.BORDER),
+                BorderFactory.createEmptyBorder(6, 8, 6, 8));
     }
 
     private void doLogin() {
@@ -169,4 +83,219 @@ public class LoginFrame extends JFrame {
         emailField.setEnabled(!loading);
         passwordField.setEnabled(!loading);
     }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        loginCard = new javax.swing.JPanel();
+        brandPanel = new javax.swing.JPanel();
+        logoLabel = new javax.swing.JLabel();
+        brandTextPanel = new javax.swing.JPanel();
+        brandLabel = new javax.swing.JLabel();
+        brandSubLabel = new javax.swing.JLabel();
+        titleLabel = new javax.swing.JLabel();
+        subtitleLabel = new javax.swing.JLabel();
+        emailCaption = new javax.swing.JLabel();
+        emailField = new javax.swing.JTextField();
+        passwordCaption = new javax.swing.JLabel();
+        passwordField = new javax.swing.JPasswordField();
+        showPasswordCheck = new javax.swing.JCheckBox();
+        errorLabel = new javax.swing.JLabel();
+        loginButton = new javax.swing.JButton();
+        registerPanel = new javax.swing.JPanel();
+        registerHint = new javax.swing.JLabel();
+        registerLink = new javax.swing.JLabel();
+
+        loginCard.setBackground(new java.awt.Color(0xFF, 0xFF, 0xFF));
+        loginCard.setOpaque(true);
+        loginCard.setPreferredSize(new java.awt.Dimension(420, 470));
+        brandPanel.setOpaque(false);
+        logoLabel.setText("EI");
+        logoLabel.setFont(new java.awt.Font("Segoe UI", 1, 15));
+        logoLabel.setBackground(new java.awt.Color(0xF9, 0x73, 0x16));
+        logoLabel.setForeground(new java.awt.Color(0xFF, 0xFF, 0xFF));
+        logoLabel.setOpaque(true);
+        logoLabel.setPreferredSize(new java.awt.Dimension(36, 36));
+        logoLabel.setMinimumSize(new java.awt.Dimension(36, 36));
+        logoLabel.setMaximumSize(new java.awt.Dimension(36, 36));
+        logoLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        brandTextPanel.setOpaque(false);
+        brandLabel.setText("EventIn");
+        brandLabel.setFont(new java.awt.Font("Segoe UI", 1, 18));
+        brandLabel.setForeground(new java.awt.Color(0x0F, 0x17, 0x2A));
+        brandSubLabel.setText("Dashboard Penyelenggara");
+        brandSubLabel.setFont(new java.awt.Font("Segoe UI", 0, 10));
+        brandSubLabel.setForeground(new java.awt.Color(0x64, 0x74, 0x8B));
+
+        javax.swing.GroupLayout brandTextPanelLayout = new javax.swing.GroupLayout(brandTextPanel);
+        brandTextPanel.setLayout(brandTextPanelLayout);
+        brandTextPanelLayout.setHorizontalGroup(
+            brandTextPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(brandLabel)
+                .addComponent(brandSubLabel)
+        );
+        brandTextPanelLayout.setVerticalGroup(
+            brandTextPanelLayout.createSequentialGroup()
+                .addComponent(brandLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(1, 1, 1)
+                .addComponent(brandSubLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+        );
+
+        javax.swing.GroupLayout brandPanelLayout = new javax.swing.GroupLayout(brandPanel);
+        brandPanel.setLayout(brandPanelLayout);
+        brandPanelLayout.setHorizontalGroup(
+            brandPanelLayout.createSequentialGroup()
+                .addComponent(logoLabel)
+                .addGap(10, 10, 10)
+                .addComponent(brandTextPanel)
+        );
+        brandPanelLayout.setVerticalGroup(
+            brandPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                .addComponent(logoLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(brandTextPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+        );
+        titleLabel.setText("Masuk ke EventIn");
+        titleLabel.setFont(new java.awt.Font("Segoe UI", 1, 24));
+        titleLabel.setForeground(new java.awt.Color(0x0F, 0x17, 0x2A));
+        subtitleLabel.setText("Kelola event, verifikasi pembayaran, dan check-in tiket.");
+        subtitleLabel.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        subtitleLabel.setForeground(new java.awt.Color(0x64, 0x74, 0x8B));
+        emailCaption.setText("Email Admin");
+        emailCaption.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        emailCaption.setForeground(new java.awt.Color(0x0F, 0x17, 0x2A));
+        emailField.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        emailField.setForeground(new java.awt.Color(0x0F, 0x17, 0x2A));
+        emailField.setPreferredSize(new java.awt.Dimension(356, 34));
+        passwordCaption.setText("Kata Sandi");
+        passwordCaption.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        passwordCaption.setForeground(new java.awt.Color(0x0F, 0x17, 0x2A));
+        passwordField.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        passwordField.setForeground(new java.awt.Color(0x0F, 0x17, 0x2A));
+        passwordField.setPreferredSize(new java.awt.Dimension(356, 34));
+        showPasswordCheck.setText("Lihat kata sandi");
+        showPasswordCheck.setFont(new java.awt.Font("Segoe UI", 0, 11));
+        showPasswordCheck.setForeground(new java.awt.Color(0x64, 0x74, 0x8B));
+        showPasswordCheck.setOpaque(false);
+        errorLabel.setText(" ");
+        errorLabel.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        errorLabel.setForeground(new java.awt.Color(0xB9, 0x1C, 0x1C));
+        loginButton.setText("Masuk Sekarang");
+        loginButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        loginButton.setBackground(new java.awt.Color(0xF9, 0x73, 0x16));
+        loginButton.setForeground(new java.awt.Color(0xFF, 0xFF, 0xFF));
+        loginButton.setOpaque(true);
+        loginButton.setBorderPainted(true);
+        loginButton.setFocusPainted(false);
+        loginButton.setPreferredSize(new java.awt.Dimension(356, 42));
+        registerPanel.setOpaque(false);
+        registerHint.setText("Belum memiliki akun admin?");
+        registerHint.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        registerHint.setForeground(new java.awt.Color(0x64, 0x74, 0x8B));
+        registerLink.setText("Daftar sebagai Admin");
+        registerLink.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        registerLink.setForeground(new java.awt.Color(0xF9, 0x73, 0x16));
+
+        javax.swing.GroupLayout registerPanelLayout = new javax.swing.GroupLayout(registerPanel);
+        registerPanel.setLayout(registerPanelLayout);
+        registerPanelLayout.setHorizontalGroup(
+            registerPanelLayout.createSequentialGroup()
+                .addComponent(registerHint)
+                .addGap(4, 4, 4)
+                .addComponent(registerLink)
+        );
+        registerPanelLayout.setVerticalGroup(
+            registerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addComponent(registerHint, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(registerLink, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+        );
+
+        javax.swing.GroupLayout loginCardLayout = new javax.swing.GroupLayout(loginCard);
+        loginCard.setLayout(loginCardLayout);
+        loginCardLayout.setHorizontalGroup(
+            loginCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(brandPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(26, 26, 26)
+                .addComponent(titleLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(6, 6, 6)
+                .addComponent(subtitleLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(24, 24, 24)
+                .addComponent(emailCaption, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(5, 5, 5)
+                .addComponent(emailField, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(14, 14, 14)
+                .addComponent(passwordCaption, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(5, 5, 5)
+                .addComponent(passwordField, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(8, 8, 8)
+                .addComponent(showPasswordCheck, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(6, 6, 6)
+                .addComponent(errorLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(6, 6, 6)
+                .addComponent(loginButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(18, 18, 18)
+                .addComponent(registerPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        loginCardLayout.setVerticalGroup(
+            loginCardLayout.createSequentialGroup()
+                .addComponent(brandPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(26, 26, 26)
+                .addComponent(titleLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(6, 6, 6)
+                .addComponent(subtitleLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(24, 24, 24)
+                .addComponent(emailCaption, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(5, 5, 5)
+                .addComponent(emailField, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(14, 14, 14)
+                .addComponent(passwordCaption, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(5, 5, 5)
+                .addComponent(passwordField, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(8, 8, 8)
+                .addComponent(showPasswordCheck, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(6, 6, 6)
+                .addComponent(errorLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(6, 6, 6)
+                .addComponent(loginButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(18, 18, 18)
+                .addComponent(registerPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(loginCard)
+                .addGap(0, 0, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(loginCard, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE)
+        );
+
+    }// </editor-fold>//GEN-END:initComponents
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel loginCard;
+    private javax.swing.JPanel brandPanel;
+    private javax.swing.JLabel logoLabel;
+    private javax.swing.JPanel brandTextPanel;
+    private javax.swing.JLabel brandLabel;
+    private javax.swing.JLabel brandSubLabel;
+    private javax.swing.JLabel titleLabel;
+    private javax.swing.JLabel subtitleLabel;
+    private javax.swing.JLabel emailCaption;
+    private javax.swing.JTextField emailField;
+    private javax.swing.JLabel passwordCaption;
+    private javax.swing.JPasswordField passwordField;
+    private javax.swing.JCheckBox showPasswordCheck;
+    private javax.swing.JLabel errorLabel;
+    private javax.swing.JButton loginButton;
+    private javax.swing.JPanel registerPanel;
+    private javax.swing.JLabel registerHint;
+    private javax.swing.JLabel registerLink;
+    // End of variables declaration//GEN-END:variables
 }
