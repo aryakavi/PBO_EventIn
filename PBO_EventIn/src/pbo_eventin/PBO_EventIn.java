@@ -18,6 +18,8 @@ public class PBO_EventIn {
         } catch (Exception ignored) {
             // Pakai look and feel default Java bila sistem tidak mendukung.
         }
+        // Windows LAF mengabaikan warna latar JButton. Pakai Basic agar warna tema dipakai.
+        UIManager.put("ButtonUI", "javax.swing.plaf.basic.BasicButtonUI");
         applyGlobalFont();
         java.awt.EventQueue.invokeLater(() -> new LoginFrame().setVisible(true));
     }
